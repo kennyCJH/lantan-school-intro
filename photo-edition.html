@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>嘉義市東區蘭潭國民小學｜實景圖文互動探索版</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC + Noto Serif TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --navy-deep: #061022;
+      --gold: #f5b73b;
+      --emerald: #10b981;
+      --sky: #38bdf8;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      background-color: #050c1b;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    .font-serif-display {
+      font-family: 'Noto Serif TC', 'Noto Sans TC', serif;
+    }
+
+    /* 頂部閱讀進度條 */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #38bdf8, #f5b73b);
+      z-index: 100;
+      transition: width 0.1s linear;
+    }
+
+    /* 捲動進場動畫 */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 玻璃擬態卡片 */
+    .glass-dark {
+      background: rgba(12, 27, 54, 0.74);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+    }
+
+    .glass-light {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 互動卡片 3D 光暈 */
+    .photo-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 26px 54px rgba(0, 0, 0, 0.45);
+    }
+
+    .photo-card img.zoom-img {
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+    }
+
+    .photo-card:hover img.zoom-img {
+      transform: scale(1.06);
+    }
+
+    /* Hero 實景漸層切換 */
+    #hero-bg-img {
+      transition: opacity 0.65s ease, transform 6s ease-out;
+    }
+
+    /* 星空旋轉星軌 */
+    .orbit-spin {
+      animation: orbitRotate 56s linear infinite;
+    }
+    @keyframes orbitRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* 雷達脈衝 */
+    @keyframes radarPing {
+      0% { transform: scale(0.5); opacity: 0.9; }
+      100% { transform: scale(2.3); opacity: 0; }
+    }
+    .radar-ring {
+      animation: radarPing 2.1s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    /* 圖片點選放大提示角標 */
+    .zoomable {
+      cursor: zoom-in;
+    }
+
+    /* 慶祝粒子畫布 */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 95;
+    }
+
+    /* 燈箱模態框 */
+    #lightbox-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: rgba(3, 8, 20, 0.93);
+      backdrop-filter: blur(16px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    #lightbox-modal.open {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      z-index: 120;
+      padding: 12px 24px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(245, 183, 59, 0.6);
+      color: #fef08a;
+      font-weight: 700;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* 圖片載入過渡 */
+    .img-swap-fade {
+      transition: opacity 0.35s ease, filter 0.6s ease;
+    }
+
+    /* 建築模式濾鏡 */
+    .arch-filter-breeze { filter: brightness(0.95) saturate(1.12) hue-rotate(-4deg); }
+    .arch-filter-sunlight { filter: brightness(1.08) contrast(1.05) saturate(1.18) sepia(0.08); }
+    .arch-filter-starlight { filter: brightness(0.68) contrast(1.22) saturate(1.15) hue-rotate(195deg); }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- 頂部閱讀進度條 -->
+  <div id="scroll-progress"></div>
+  <!-- 全螢幕慶祝彩帶畫布 -->
+  <canvas id="confetti-canvas"></canvas>
+  <!-- 輕量提示 Toast -->
+  <div id="toast"></div>
+
+  <!-- =========================================================
+       頂部懸浮玻璃導覽列
+  ========================================================= -->
+  <header class="fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[min(1280px,95vw)] rounded-full bg-slate-950/80 backdrop-blur-xl border border-white/15 px-5 py-2.5 shadow-2xl flex items-center justify-between gap-4">
+    <a href="#hero" class="flex items-center gap-3 shrink-0 group">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-emerald-400 to-sky-500 p-0.5 shadow">
+        <div class="w-full h-full rounded-[10px] bg-slate-950 flex items-center justify-center">
+          <i class="fa-solid fa-star-and-crescent text-amber-300 text-lg group-hover:rotate-12 transition"></i>
+        </div>
+      </div>
+      <div class="leading-tight">
+        <p class="font-black text-white text-base tracking-wide">嘉義市蘭潭國小</p>
+        <p class="text-[11px] text-amber-300 font-bold tracking-wider">實景圖文互動版</p>
+      </div>
+    </a>
+
+    <nav class="hidden lg:flex items-center gap-1 text-sm font-bold text-slate-200">
+      <a href="#vision" class="px-3.5 py-1.5 rounded-full hover:bg-white/10 hover:text-amber-300 transition">願景圖像</a>
+      <a href="#awards" class="px-3.5 py-1.5 rounded-full hover:bg-white/10 hover:text-amber-300 transition">雙獎榮耀</a>
+      <a href="#astronomy" class="px-3.5 py-1.5 rounded-full hover:bg-white/10 hover:text-amber-300 transition">天文巡天</a>
+      <a href="#ecology" class="px-3.5 py-1.5 rounded-full hover:bg-white/10 hover:text-emerald-300 transition">蝴蝶圖鑑</a>
+      <a href="#tech" class="px-3.5 py-1.5 rounded-full hover:bg-white/10 hover:text-cyan-300 transition">5G XR・AI</a>
+      <a href="#architecture" class="px-3.5 py-1.5 rounded-full hover:bg-white/10 hover:text-emerald-300 transition">蘭星樓</a>
+      <a href="#global-sports" class="px-3.5 py-1.5 rounded-full hover:bg-white/10 hover:text-amber-300 transition">國際與體育</a>
+    </nav>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <a href="index.html" class="px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-black text-xs sm:text-sm flex items-center gap-1.5 hover:scale-105 transition shadow">
+        <i class="fa-solid fa-display"></i>
+        <span>16:9 簡報放映版</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       HERO：嘉義蘭潭實景 × 星空雙主題切換主視覺
+  ========================================================= -->
+  <section id="hero" class="relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden">
+    <!-- 全幅真實背景圖 -->
+    <div class="absolute inset-0 z-0">
+      <img id="hero-bg-img"
+        src="https://commons.wikimedia.org/wiki/Special:FilePath/%E5%98%89%E7%BE%A9%E5%B8%82%E8%98%AD%E6%BD%AD.jpg?width=1600"
+        alt="嘉義市蘭潭湖光山色實景"
+        class="w-full h-full object-cover scale-105" />
+      <div class="absolute inset-0 bg-gradient-to-r from-[#040b18]/92 via-[#07152c]/78 to-[#061c24]/65"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-[#050c1b] via-transparent to-[#050c1b]/55"></div>
+    </div>
+
+    <!-- 右側旋轉星軌裝飾 -->
+    <svg class="hidden md:block absolute -right-28 top-1/2 -translate-y-1/2 w-[660px] h-[660px] opacity-30 pointer-events-none z-0" viewBox="0 0 600 600" fill="none">
+      <g class="orbit-spin" style="transform-origin: 300px 300px;">
+        <circle cx="300" cy="300" r="245" stroke="#f5b73b" stroke-width="1.5" stroke-dasharray="8 10" />
+        <circle cx="545" cy="300" r="6" fill="#f5b73b" />
+        <circle cx="120" cy="130" r="5" fill="#38bdf8" />
+      </g>
+      <circle cx="300" cy="300" r="175" stroke="#10b981" stroke-width="1" stroke-dasharray="4 8" />
+    </svg>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-6 w-full">
+      <div class="grid lg:grid-cols-12 gap-10 items-center">
+        <!-- 左側核心文案 -->
+        <div class="lg:col-span-8">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-sm sm:text-base font-bold mb-6 backdrop-blur-md">
+            <i class="fa-solid fa-sparkles"></i>
+            <span>LANTAN ELEMENTARY SCHOOL • 教育無他，唯愛與榜樣</span>
+          </div>
+
+          <h1 class="font-serif-display text-4xl sm:text-6xl lg:text-7xl font-black text-white leading-tight drop-shadow-xl">
+            嘉義市東區<br />
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-300">蘭潭國民小學</span>
+          </h1>
+
+          <p class="text-xl sm:text-2xl lg:text-3xl font-bold text-sky-100 mt-5 leading-snug">
+            星耀蘭天・蝶舞永續・接軌國際的全人未來學校
+          </p>
+
+          <p class="text-base sm:text-lg text-slate-300 mt-4 max-w-2xl leading-relaxed">
+            緊鄰嘉義蘭潭湖光山色，從仰望星空的 14 顆小行星探索、俯察大地的台灣原生蝴蝶生態復育，到 5G XR 數位共學與榮獲建築永續獎的蘭星樓，陪伴每個孩子閃耀獨特光芒。
+          </p>
+
+          <!-- 互動場景實景切換器 -->
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <span class="text-xs uppercase tracking-widest text-slate-300 font-bold mr-1">
+              <i class="fa-solid fa-camera text-amber-300 mr-1"></i>切換背景實景：
+            </span>
+            <button class="hero-scene-btn px-4 py-2 rounded-full bg-amber-400 text-slate-950 font-black text-sm cursor-pointer transition hover:scale-105"
+              data-src="https://commons.wikimedia.org/wiki/Special:FilePath/%E5%98%89%E7%BE%A9%E5%B8%82%E8%98%AD%E6%BD%AD.jpg?width=1600"
+              data-caption="嘉義市蘭潭水庫湖光山色實景（Wikimedia Commons）">
+              <i class="fa-solid fa-water mr-1"></i>嘉義蘭潭湖景
+            </button>
+            <button class="hero-scene-btn px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-sm cursor-pointer transition border border-white/20"
+              data-src="https://commons.wikimedia.org/wiki/Special:FilePath/Under_the_Dome_(iotw2307a).jpg?width=1600"
+              data-caption="國際雙子星天文台與璀璨銀河實景（NOIRLab / Wikimedia Commons）">
+              <i class="fa-solid fa-stars mr-1"></i>雙子天文星海
+            </button>
+            <button class="hero-scene-btn px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-sm cursor-pointer transition border border-white/20"
+              data-src="https://commons.wikimedia.org/wiki/Special:FilePath/%E6%9C%88%E5%BD%B1%E6%BD%AD%E5%BF%83.jpg?width=1600"
+              data-caption="嘉義蘭潭地標「月影潭心」藝術建築實景（Wikimedia Commons）">
+              <i class="fa-solid fa-moon mr-1"></i>蘭潭月影潭心
+            </button>
+          </div>
+
+          <div class="mt-9 flex flex-wrap items-center gap-4">
+            <a href="#vision" class="px-7 py-3.5 rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-black text-base flex items-center gap-2 hover:scale-105 transition shadow-xl">
+              <span>開始實景探索</span>
+              <i class="fa-solid fa-arrow-down"></i>
+            </a>
+            <div class="flex items-center gap-3 px-5 py-2.5 rounded-full glass-dark">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 text-slate-950 font-black flex items-center justify-center text-lg">邱</div>
+              <div>
+                <p class="text-xs text-slate-400">學校代表 / 簡報人</p>
+                <p class="text-base font-black text-white">邱榮輝 <span class="text-amber-300 text-sm">校長</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側實景預覽畫框卡片 -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="photo-card glass-dark rounded-3xl p-3 border border-white/20">
+            <div class="relative rounded-2xl overflow-hidden aspect-[4/3]">
+              <img id="hero-preview-img"
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/%E5%98%89%E7%BE%A9%E5%B8%82%E8%98%AD%E6%BD%AD.jpg?width=1200"
+                alt="嘉義市蘭潭實景"
+                class="zoom-img zoomable w-full h-full object-cover"
+                data-caption="嘉義市蘭潭水庫湖光山色實景（Wikimedia Commons）" />
+              <div class="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-full bg-slate-950/75 text-amber-300 text-xs font-bold backdrop-blur-md pointer-events-none">
+                <i class="fa-solid fa-magnifying-glass-plus mr-1"></i>點擊放大實景
+              </div>
+            </div>
+            <p id="hero-caption" class="text-xs text-slate-300 mt-3 px-2 pb-1 flex items-center gap-2">
+              <i class="fa-solid fa-location-dot text-amber-400"></i>
+              <span>嘉義市蘭潭水庫湖光山色實景（Wikimedia Commons）</span>
+            </p>
+          </div>
+
+          <!-- 三大亮點快速直達 -->
+          <div class="grid grid-cols-3 gap-3">
+            <a href="#awards" class="glass-dark rounded-2xl p-3.5 text-center hover:border-amber-400/60 transition group">
+              <i class="fa-solid fa-trophy text-2xl text-amber-400 group-hover:scale-110 transition"></i>
+              <p class="text-xs text-slate-400 mt-1.5">教育部最高獎</p>
+              <p class="text-sm font-black text-white">金・銀雙獎</p>
+            </a>
+            <a href="#astronomy" class="glass-dark rounded-2xl p-3.5 text-center hover:border-sky-400/60 transition group">
+              <i class="fa-solid fa-meteor text-2xl text-sky-400 group-hover:scale-110 transition"></i>
+              <p class="text-xs text-slate-400 mt-1.5">國際巡天認證</p>
+              <p class="text-sm font-black text-white">14 顆小行星</p>
+            </a>
+            <a href="#architecture" class="glass-dark rounded-2xl p-3.5 text-center hover:border-emerald-400/60 transition group">
+              <i class="fa-solid fa-leaf text-2xl text-emerald-400 group-hover:scale-110 transition"></i>
+              <p class="text-xs text-slate-400 mt-1.5">2026 永續獎</p>
+              <p class="text-sm font-black text-white">蘭星樓建築</p>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 1：學校願景與「全人領航者」七大兒童圖像
+  ========================================================= -->
+  <section id="vision" class="py-24 bg-gradient-to-b from-[#050c1b] via-[#091832] to-[#071429] relative">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 border-b border-white/10 pb-6">
+        <div>
+          <span class="text-amber-400 font-bold tracking-widest text-sm uppercase">01 • SCHOOL VISION & HOLISTIC NAVIGATOR</span>
+          <h2 class="font-serif-display text-3xl sm:text-5xl font-black text-white mt-2">學校願景：「全人領航者」七大兒童圖像</h2>
+        </div>
+        <p class="text-slate-300 text-base max-w-md">
+          秉持「<strong class="text-amber-300">有教無類、因材施教</strong>」與「<strong class="text-emerald-300">教育無他，唯愛與榜樣</strong>」，點擊下方七大圖像探索蘭潭校園實景與課程實踐。
+        </p>
+      </div>
+
+      <div class="reveal grid lg:grid-cols-12 gap-8 items-stretch">
+        <!-- 左側 7 欄：七大圖像互動按鈕 -->
+        <div class="lg:col-span-7 grid sm:grid-cols-2 md:grid-cols-3 gap-4" id="vision-grid">
+          <button class="vision-tile text-left rounded-2xl p-5 bg-amber-400/15 border-2 border-amber-400 transition cursor-pointer hover:-translate-y-1"
+            data-title="閱讀者 Reader"
+            data-badge="雙語閱讀與思辨"
+            data-desc="厚植中英雙語閱讀素養，透過主題書展、晨讀共學與圖書館探索，培養自主思考與終身學習習慣。"
+            data-img="https://commons.wikimedia.org/wiki/Special:FilePath/Beitou_Library_front.jpg?width=1200"
+            data-caption="台灣綠建築圖書館閱讀學習空間意象（Wikimedia Commons）">
+            <div class="w-11 h-11 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-book-open-reader"></i></div>
+            <h3 class="text-xl font-black text-white">閱讀者</h3>
+            <p class="text-xs text-sky-300 font-bold uppercase mt-0.5">Reader</p>
+            <p class="text-sm text-slate-300 mt-2">雙語閱讀素養與自主思辨</p>
+          </button>
+
+          <button class="vision-tile text-left rounded-2xl p-5 bg-slate-900/80 border border-white/15 transition cursor-pointer hover:-translate-y-1 hover:border-emerald-400/60"
+            data-title="探索者 Explorer"
+            data-badge="天文科學 × 自然生態"
+            data-desc="走進校園天文台與蝴蝶復育食草園，透過真實觀測、紀錄與提問，鍛鍊科學探究與解決問題能力。"
+            data-img="https://commons.wikimedia.org/wiki/Special:FilePath/Butterfly_p1100275_cropped.jpg?width=1200"
+            data-caption="台灣原生青斑蝶生態觀察實景（Wikimedia Commons）">
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+            <h3 class="text-xl font-black text-white">探索者</h3>
+            <p class="text-xs text-emerald-300 font-bold uppercase mt-0.5">Explorer</p>
+            <p class="text-sm text-slate-300 mt-2">天文觀測與自然生態探究</p>
+          </button>
+
+          <button class="vision-tile text-left rounded-2xl p-5 bg-slate-900/80 border border-white/15 transition cursor-pointer hover:-translate-y-1 hover:border-pink-400/60"
+            data-title="藝術家 Artist"
+            data-badge="湖光星影美感涵養"
+            data-desc="從蘭潭湖畔「月影潭心」到校園星象建築語彙，在音樂、視覺與表演藝術中綻放獨特美感創造力。"
+            data-img="https://commons.wikimedia.org/wiki/Special:FilePath/%E6%9C%88%E5%BD%B1%E6%BD%AD%E5%BF%83.jpg?width=1200"
+            data-caption="嘉義蘭潭「月影潭心」光影藝術美學地標實景（Wikimedia Commons）">
+            <div class="w-11 h-11 rounded-xl bg-pink-500/20 text-pink-300 flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-palette"></i></div>
+            <h3 class="text-xl font-black text-white">藝術家</h3>
+            <p class="text-xs text-pink-300 font-bold uppercase mt-0.5">Artist</p>
+            <p class="text-sm text-slate-300 mt-2">涵養美感感知與藝術創作</p>
+          </button>
+
+          <button class="vision-tile text-left rounded-2xl p-5 bg-slate-900/80 border border-white/15 transition cursor-pointer hover:-translate-y-1 hover:border-amber-400/60"
+            data-title="創客 Creator"
+            data-badge="5G XR × AI 智慧實作"
+            data-desc="善用嘉義市 5G XR 數位共學中心與生成式 AI 工具，動手將腦中的科學與設計點子化為真實作品。"
+            data-img="https://commons.wikimedia.org/wiki/Special:FilePath/Virtual_reality_headset.jpg?width=1200"
+            data-caption="XR 沉浸式頭顯與數位創客科技學習意象（Wikimedia Commons）">
+            <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-robot"></i></div>
+            <h3 class="text-xl font-black text-white">創客</h3>
+            <p class="text-xs text-amber-300 font-bold uppercase mt-0.5">Creator</p>
+            <p class="text-sm text-slate-300 mt-2">運用 5G XR 與 AI 動手實作</p>
+          </button>
+
+          <button class="vision-tile text-left rounded-2xl p-5 bg-slate-900/80 border border-white/15 transition cursor-pointer hover:-translate-y-1 hover:border-purple-400/60"
+            data-title="夢想家 Dreamer"
+            data-badge="仰望星空・發現 14 顆小行星"
+            data-desc="帶領小學生接軌國際天文巡天數據，親手發現未知天體，建立勇於追夢的自信心與挫折復原力。"
+            data-img="https://commons.wikimedia.org/wiki/Special:FilePath/Under_the_Dome_(iotw2307a).jpg?width=1200"
+            data-caption="國際雙子星天文台圓頂與浩瀚銀河實景（NOIRLab / Wikimedia Commons）">
+            <div class="w-11 h-11 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-rocket"></i></div>
+            <h3 class="text-xl font-black text-white">夢想家</h3>
+            <p class="text-xs text-purple-300 font-bold uppercase mt-0.5">Dreamer</p>
+            <p class="text-sm text-slate-300 mt-2">懷抱星空志向與行動自信</p>
+          </button>
+
+          <button class="vision-tile text-left rounded-2xl p-5 bg-slate-900/80 border border-white/15 transition cursor-pointer hover:-translate-y-1 hover:border-cyan-400/60"
+            data-title="世界公民 Global Citizen"
+            data-badge="台日菲跨國交流 × SDGs"
+            data-desc="透過日本大阪、熊本與菲律賓姊妹校深度互訪與線上共學，尊重多元文化並以行動實踐地球永續。"
+            data-img="https://commons.wikimedia.org/wiki/Special:FilePath/Osaka_Castle_at_Night,_November_2016.jpg?width=1200"
+            data-caption="日本大阪城夜景實景——台日友好交流城市意象（Wikimedia Commons）">
+            <div class="w-11 h-11 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-earth-americas"></i></div>
+            <h3 class="text-xl font-black text-white">世界公民</h3>
+            <p class="text-xs text-cyan-300 font-bold uppercase mt-0.5">Global Citizen</p>
+            <p class="text-sm text-slate-300 mt-2">多元文化尊重與 SDGs 實踐</p>
+          </button>
+
+          <button class="vision-tile sm:col-span-2 md:col-span-3 text-left rounded-2xl p-5 bg-slate-900/80 border border-white/15 transition cursor-pointer hover:-translate-y-1 hover:border-orange-400/60 flex items-center gap-5"
+            data-title="運動家 Athlete"
+            data-badge="環繞蘭潭競跑 × 泳隊・田徑・羽球"
+            data-desc="善用蘭潭自然環湖步道舉辦年度競跑賽，並扎根游泳、田徑與羽球代表隊，鍛鍊強健陽光體魄與團隊精神。"
+            data-img="https://commons.wikimedia.org/wiki/Special:FilePath/Holland_Lake_Park,_Chiayi_(Taiwan).jpg?width=1200"
+            data-caption="嘉義蘭潭後山綠林自然步道實景（Wikimedia Commons）">
+            <div class="w-12 h-12 rounded-xl bg-orange-500/20 text-orange-300 flex items-center justify-center text-2xl shrink-0"><i class="fa-solid fa-person-running"></i></div>
+            <div>
+              <h3 class="text-xl font-black text-white">運動家 <span class="text-xs text-orange-300 font-bold uppercase ml-1">Athlete</span></h3>
+              <p class="text-sm text-slate-300 mt-1">環繞蘭潭競跑賽 × 游泳・田徑・羽球代表隊，鍛鍊強健體魄與運動家風範</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- 右側 5 欄：動態實景焦點卡片 -->
+        <div class="lg:col-span-5 glass-dark rounded-3xl overflow-hidden flex flex-col border border-amber-400/35">
+          <div class="relative aspect-[16/11] overflow-hidden bg-slate-900">
+            <img id="vision-photo"
+              src="https://commons.wikimedia.org/wiki/Special:FilePath/Beitou_Library_front.jpg?width=1200"
+              alt="願景實景照片"
+              class="img-swap-fade zoomable w-full h-full object-cover"
+              data-caption="台灣綠建築圖書館閱讀學習空間意象（Wikimedia Commons）" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
+            <span id="vision-badge" class="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs shadow-lg">
+              雙語閱讀與思辨
+            </span>
+          </div>
+          <div class="p-7 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 id="vision-title" class="text-3xl font-black text-white">閱讀者 Reader</h3>
+              <p id="vision-desc" class="text-slate-200 text-lg mt-3 leading-relaxed">
+                厚植中英雙語閱讀素養，透過主題書展、晨讀共學與圖書館探索，培養自主思考與終身學習習慣。
+              </p>
+            </div>
+            <p id="vision-caption" class="text-xs text-slate-400 mt-6 pt-4 border-t border-white/10 flex items-center gap-2">
+              <i class="fa-solid fa-image text-amber-400"></i>
+              <span>台灣綠建築圖書館閱讀學習空間意象（Wikimedia Commons）</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 2：教育部教學卓越獎雙獎榮耀（實景寫真雙卡）
+  ========================================================= -->
+  <section id="awards" class="py-24 bg-gradient-to-br from-slate-50 via-sky-50/70 to-emerald-50/70 text-slate-900">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+        <div>
+          <span class="text-rose-600 font-black tracking-widest text-sm uppercase">02 • NATIONAL TEACHING EXCELLENCE AWARD</span>
+          <h2 class="font-serif-display text-3xl sm:text-5xl font-black text-slate-900 mt-2">教育部教學卓越獎雙獎肯定</h2>
+        </div>
+        <button id="btn-confetti" class="self-start md:self-auto px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 text-white font-black text-sm flex items-center gap-2 hover:scale-105 transition shadow-lg cursor-pointer">
+          <i class="fa-solid fa-champagne-glasses"></i>
+          <span>點擊為雙獎團隊施放彩帶</span>
+        </button>
+      </div>
+
+      <div class="reveal grid lg:grid-cols-2 gap-10">
+        <!-- 112 國小部 銀質獎 -->
+        <article class="photo-card glass-light rounded-3xl overflow-hidden border-t-8 border-sky-500 flex flex-col">
+          <div class="relative aspect-[16/9] overflow-hidden">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/The_Galactic_Centre_above_the_ESO_3.6-metre_telescope.jpg?width=1400"
+              alt="銀河星空與天文台圓頂實景"
+              class="zoom-img zoomable w-full h-full object-cover"
+              data-caption="銀河核心與天文望遠鏡圓頂實景——呼應《蘭天耀星際・潭文創寰宇》天文課程（ESO / Wikimedia Commons）" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent"></div>
+            <div class="absolute top-4 left-4 flex gap-2">
+              <span class="px-4 py-1.5 rounded-full bg-sky-600 text-white font-black text-sm shadow">112 學年度</span>
+              <span class="px-4 py-1.5 rounded-full bg-white/90 text-slate-900 font-black text-sm shadow">國小部教學團隊</span>
+            </div>
+            <div class="absolute bottom-4 left-5 right-5">
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-sky-100/95 text-sky-950 font-black text-lg">
+                <i class="fa-solid fa-medal text-sky-600"></i>
+                <span>教育部教學卓越「銀質獎」</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-8 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="text-3xl font-black text-slate-900 mb-4">《蘭天耀星際・潭文創寰宇》</h3>
+              <ul class="space-y-3 text-lg text-slate-700">
+                <li class="flex items-start gap-3">
+                  <i class="fa-solid fa-circle-check text-sky-600 mt-1"></i>
+                  <span><strong>天文科學普及化：</strong>以校園天文台為核心，將星空觀測化為孩子最熱愛的科學探究課程。</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <i class="fa-solid fa-circle-check text-sky-600 mt-1"></i>
+                  <span><strong>跨域創客與人文：</strong>整合語文創作、數位科技與國際視野，引領孩子邁向浩瀚宇宙。</span>
+                </li>
+              </ul>
+            </div>
+            <p class="text-xs text-slate-500 mt-6 pt-4 border-t border-slate-200">
+              實景圖說：銀河核心與天文台圓頂（ESO / Wikimedia Commons）
+            </p>
+          </div>
+        </article>
+
+        <!-- 115 附設幼兒園 金質獎 -->
+        <article class="photo-card glass-light rounded-3xl overflow-hidden border-t-8 border-amber-500 flex flex-col shadow-2xl">
+          <div class="relative aspect-[16/9] overflow-hidden">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Euploea_tulliolus_koxinga_ventral_view_20150202.jpg?width=1200"
+              alt="台灣紫斑蝶真實生態微距照"
+              class="zoom-img zoomable w-full h-full object-cover"
+              data-caption="台灣原生紫斑蝶（小紫斑蝶 Euploea tulliolus koxinga）生態實拍——呼應《蝶夢蘭潭・生生不息》金質獎課程（Wikimedia Commons）" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent"></div>
+            <div class="absolute top-4 left-4 flex gap-2">
+              <span class="px-4 py-1.5 rounded-full bg-amber-500 text-slate-950 font-black text-sm shadow">115 年度</span>
+              <span class="px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-950 font-black text-sm shadow">附設幼兒園團隊</span>
+            </div>
+            <div class="absolute bottom-4 left-5 right-5">
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-amber-200/95 text-amber-950 font-black text-lg">
+                <i class="fa-solid fa-crown text-amber-600"></i>
+                <span>教育部教學卓越「金質獎」</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-8 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="text-3xl font-black text-slate-900 mb-4">《蝶夢蘭潭・生生不息》</h3>
+              <ul class="space-y-3 text-lg text-slate-700">
+                <li class="flex items-start gap-3">
+                  <i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i>
+                  <span><strong>五感生態沉浸探究：</strong>走入校園蝴蝶食草園區，引導幼兒親眼見證生命蛻變與自然循環。</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i>
+                  <span><strong>永續共好教育實踐：</strong>串聯家庭與社區護蝶行動，從幼年扎根環境守護素養。</span>
+                </li>
+              </ul>
+            </div>
+            <p class="text-xs text-slate-500 mt-6 pt-4 border-t border-slate-200">
+              實景圖說：台灣原生小紫斑蝶實拍（Wikimedia Commons）
+            </p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 3：特色品牌 I — 天文教育與小行星巡天（實景天文畫廊）
+  ========================================================= -->
+  <section id="astronomy" class="py-24 bg-[#050d1d] relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="reveal mb-12">
+        <span class="text-sky-400 font-bold tracking-widest text-sm uppercase">03-1 • ASTRONOMY & TWIN ASTEROID SEARCH</span>
+        <h2 class="font-serif-display text-3xl sm:text-5xl font-black text-white mt-2">天文教育與小行星巡天計畫</h2>
+      </div>
+
+      <div class="reveal grid lg:grid-cols-12 gap-8 items-start">
+        <!-- 左側 7 欄：互動天文實景大圖＋縮圖切換列 -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="glass-dark rounded-3xl overflow-hidden border border-sky-400/30">
+            <div class="relative aspect-[16/10] bg-slate-950 overflow-hidden">
+              <img id="astro-main-img"
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Under_the_Dome_(iotw2307a).jpg?width=1400"
+                alt="國際雙子星天文台與銀河星空"
+                class="img-swap-fade zoomable w-full h-full object-cover"
+                data-caption="國際雙子星天文台（Gemini Observatory）與銀河星海（NOIRLab / Wikimedia Commons）" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+              <div class="absolute bottom-4 left-5 right-5">
+                <span id="astro-main-tag" class="px-3 py-1 rounded-full bg-sky-500/30 border border-sky-300/50 text-sky-200 text-xs font-bold">雙子天文巡天計畫</span>
+                <p id="astro-main-caption" class="text-white font-bold text-base sm:text-lg mt-2">
+                  國際雙子星天文台（Gemini Observatory）圓頂與浩瀚銀河星空（NOIRLab / Wikimedia Commons）
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 張實景縮圖切換列 -->
+          <div class="grid grid-cols-4 gap-3">
+            <button class="astro-thumb rounded-2xl overflow-hidden border-2 border-amber-400 aspect-[16/10] relative cursor-pointer group"
+              data-src="https://commons.wikimedia.org/wiki/Special:FilePath/Under_the_Dome_(iotw2307a).jpg?width=1400"
+              data-tag="雙子天文巡天計畫"
+              data-caption="國際雙子星天文台（Gemini Observatory）圓頂與浩瀚銀河星空（NOIRLab / Wikimedia Commons）">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Under_the_Dome_(iotw2307a).jpg?width=480" alt="雙子天文台" class="w-full h-full object-cover group-hover:scale-110 transition" />
+              <span class="absolute bottom-1 left-1.5 right-1.5 text-[11px] font-bold text-white bg-slate-950/75 rounded px-1.5 py-0.5 truncate">雙子天文台</span>
+            </button>
+
+            <button class="astro-thumb rounded-2xl overflow-hidden border-2 border-white/15 hover:border-sky-400 aspect-[16/10] relative cursor-pointer group"
+              data-src="https://commons.wikimedia.org/wiki/Special:FilePath/A_Dark_Sky_Full_of_Light_(horalek-vst-milky-way).jpg?width=1400"
+              data-tag="巡天望遠鏡觀測"
+              data-caption="VLT 巡天望遠鏡在繁星夜空下進行全天區深空巡天觀測（ESO / Wikimedia Commons）">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/A_Dark_Sky_Full_of_Light_(horalek-vst-milky-way).jpg?width=480" alt="巡天望遠鏡" class="w-full h-full object-cover group-hover:scale-110 transition" />
+              <span class="absolute bottom-1 left-1.5 right-1.5 text-[11px] font-bold text-white bg-slate-950/75 rounded px-1.5 py-0.5 truncate">巡天望遠鏡</span>
+            </button>
+
+            <button class="astro-thumb rounded-2xl overflow-hidden border-2 border-white/15 hover:border-rose-400 aspect-[16/10] relative cursor-pointer group"
+              data-src="https://commons.wikimedia.org/wiki/Special:FilePath/Bennu_mosaic_OSIRIS-REx.jpg?width=1200"
+              data-tag="近地小行星（PHA）實拍參考"
+              data-caption="NASA OSIRIS-REx 探測器近距離拍攝之近地小行星貝努（101955 Bennu）真實影像（NASA / Wikimedia Commons）">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bennu_mosaic_OSIRIS-REx.jpg?width=480" alt="NASA 近地小行星 Bennu" class="w-full h-full object-cover group-hover:scale-110 transition" />
+              <span class="absolute bottom-1 left-1.5 right-1.5 text-[11px] font-bold text-white bg-slate-950/75 rounded px-1.5 py-0.5 truncate">近地小行星實拍</span>
+            </button>
+
+            <button class="astro-thumb rounded-2xl overflow-hidden border-2 border-white/15 hover:border-amber-400 aspect-[16/10] relative cursor-pointer group"
+              data-src="https://commons.wikimedia.org/wiki/Special:FilePath/Vesta_in_natural_color.jpg?width=1200"
+              data-tag="小行星帶真實天體"
+              data-caption="NASA 黎明號探測器拍攝之小行星灶神星（4 Vesta）自然色彩真實影像（NASA / Wikimedia Commons）">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Vesta_in_natural_color.jpg?width=480" alt="NASA 小行星 Vesta" class="w-full h-full object-cover group-hover:scale-110 transition" />
+              <span class="absolute bottom-1 left-1.5 right-1.5 text-[11px] font-bold text-white bg-slate-950/75 rounded px-1.5 py-0.5 truncate">小行星灶神星</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 右側 5 欄：KPI 數據與近地小行星雷達面板 -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="glass-dark rounded-2xl p-6 border border-amber-400/40">
+              <p class="text-amber-300 font-bold text-sm">師生累計發現</p>
+              <div class="flex items-baseline gap-2 mt-2">
+                <span class="count-up text-6xl font-black text-white" data-target="14">0</span>
+                <span class="text-xl font-bold text-amber-300">顆小行星</span>
+              </div>
+              <p class="text-slate-400 text-xs mt-2">獲國際天文聯合會小行星中心（MPC）認證</p>
+            </div>
+
+            <div class="glass-dark rounded-2xl p-6 border border-rose-400/40">
+              <p class="text-rose-300 font-bold text-sm">近地潛在威脅（PHA）</p>
+              <div class="flex items-baseline gap-2 mt-2">
+                <span class="count-up text-6xl font-black text-white" data-target="2">0</span>
+                <span class="text-xl font-bold text-rose-300">顆重大發現</span>
+              </div>
+              <p class="text-slate-400 text-xs mt-2">具地球軌道監測科學價值</p>
+            </div>
+          </div>
+
+          <!-- 互動小行星編號追蹤卡 -->
+          <div class="glass-dark rounded-3xl p-6 border border-rose-400/35 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-3">
+              <span class="text-white font-bold text-base flex items-center gap-2.5">
+                <span class="relative flex h-3.5 w-3.5">
+                  <span class="radar-ring absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-rose-500"></span>
+                </span>
+                近地潛在威脅小行星追蹤
+              </span>
+              <div class="flex gap-2">
+                <button class="pha-btn px-3.5 py-1.5 rounded-xl bg-rose-500/30 border-2 border-rose-400 text-rose-100 font-black text-sm cursor-pointer transition"
+                  data-text="【2026 RF10】蘭潭師生於雙子天文巡天計畫中精準分析國際望遠鏡序列影像，成功標定並獲 MPC 登錄為近地潛在威脅小行星（PHA）。">
+                  2026 RF10
+                </button>
+                <button class="pha-btn px-3.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 font-black text-sm cursor-pointer transition"
+                  data-text="【2026 VQ20】蘭潭天文團隊再度捕捉高速位移未知天體，經國際天文中心覆核認證，成為本校第 2 顆近地潛在威脅小行星重大發現！">
+                  2026 VQ20
+                </button>
+              </div>
+            </div>
+            <p id="pha-readout" class="text-slate-200 text-base leading-relaxed">
+              【2026 RF10】蘭潭師生於雙子天文巡天計畫中精準分析國際望遠鏡序列影像，成功標定並獲 MPC 登錄為近地潛在威脅小行星（PHA）。
+            </p>
+          </div>
+
+          <!-- 諸羅春分天文日 -->
+          <div class="glass-dark rounded-3xl p-6 border-l-4 border-sky-400">
+            <div class="flex items-center gap-3 text-amber-300 font-black text-xl mb-2">
+              <i class="fa-solid fa-sun"></i>
+              <span>諸羅春分天文日全國創意市集</span>
+            </div>
+            <p class="text-slate-300 text-base leading-relaxed">
+              每年集結全國天文館所與科學教育團隊，透過闖關體驗、太陽觀測、小小天文解說員與創意市集，讓天文科普走出課堂、融入嘉義市民日常！
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 4：特色品牌 II — 蝴蝶生態與原生植物「實景互動圖鑑」
+  ========================================================= -->
+  <section id="ecology" class="py-24 bg-gradient-to-br from-emerald-50 via-teal-50/60 to-amber-50/40 text-slate-900">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="reveal flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-emerald-600 font-black tracking-widest text-sm uppercase">03-2 • BUTTERFLY ECOLOGY & BILINGUAL FIELD GUIDE</span>
+          <h2 class="font-serif-display text-3xl sm:text-5xl font-black text-slate-900 mt-2">蝴蝶生態復育與原生植物實景圖鑑</h2>
+        </div>
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sky-100 text-sky-900 font-bold text-sm">
+          <i class="fa-solid fa-comments text-sky-600"></i>
+          <span>結合外師 Teacher Jerson CLIL 雙語生態跨域課程</span>
+        </div>
+      </div>
+
+      <!-- 8 種蝴蝶與原生植物互動切換按鈕列 -->
+      <div class="reveal flex flex-wrap gap-2.5 mb-8" id="eco-tabs"></div>
+
+      <!-- 實景生態互動大圖鑑卡片 -->
+      <div class="reveal glass-light rounded-3xl overflow-hidden grid lg:grid-cols-12 shadow-2xl border border-emerald-200/80">
+        <div class="lg:col-span-7 relative aspect-[16/11] lg:aspect-auto min-h-[340px] bg-slate-900 overflow-hidden">
+          <img id="eco-photo" src="" alt="校園生態物種實景" class="img-swap-fade zoomable w-full h-full object-cover" />
+          <div class="absolute top-4 left-4 flex gap-2">
+            <span id="eco-role-badge" class="px-4 py-1.5 rounded-full bg-emerald-600 text-white font-black text-xs shadow"></span>
+          </div>
+          <div class="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-slate-950/70 text-amber-300 text-xs font-bold pointer-events-none">
+            <i class="fa-solid fa-magnifying-glass-plus mr-1"></i>點擊放大細節
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 p-8 sm:p-10 flex flex-col justify-between bg-white/95">
+          <div>
+            <p id="eco-sci" class="text-emerald-700 font-bold italic text-sm tracking-wide"></p>
+            <h3 id="eco-name" class="text-3xl sm:text-4xl font-black text-slate-900 mt-1"></h3>
+            <p id="eco-desc" class="text-slate-700 text-lg mt-4 leading-relaxed"></p>
+
+            <!-- 雙語學習小卡 -->
+            <div class="mt-6 p-5 rounded-2xl bg-sky-50 border border-sky-200">
+              <div class="flex items-center gap-2 text-sky-800 font-black text-sm mb-1.5">
+                <i class="fa-solid fa-language text-sky-600"></i>
+                <span>CLIL 雙語生態關鍵句（Teacher Jerson 課堂亮點）</span>
+              </div>
+              <p id="eco-en" class="text-sky-950 font-bold text-base"></p>
+            </div>
+          </div>
+
+          <p id="eco-credit" class="text-xs text-slate-500 mt-6 pt-4 border-t border-slate-200"></p>
+        </div>
+      </div>
+
+      <!-- 縮圖實景一覽列 -->
+      <div class="reveal grid grid-cols-4 sm:grid-cols-8 gap-3 mt-5" id="eco-thumbs"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 5：特色品牌 III — 5G XR 數位共學中心與 AI 智慧教育
+  ========================================================= -->
+  <section id="tech" class="py-24 bg-[#061126] relative">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="reveal mb-12">
+        <span class="text-cyan-400 font-bold tracking-widest text-sm uppercase">03-3 • CHIAYI CITY 5G XR CO-LEARNING CENTER & AI</span>
+        <h2 class="font-serif-display text-3xl sm:text-5xl font-black text-white mt-2">5G XR 數位共學與 AI 智慧教育</h2>
+      </div>
+
+      <div class="reveal grid lg:grid-cols-12 gap-8 items-center">
+        <!-- 左側 5 欄：VR/XR 實景照 -->
+        <div class="lg:col-span-5 photo-card glass-dark rounded-3xl overflow-hidden border border-cyan-400/35">
+          <div class="relative aspect-[4/3] overflow-hidden">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Virtual_reality_headset.jpg?width=1200"
+              alt="VR XR 沉浸式頭顯科技學習實景"
+              class="zoom-img zoomable w-full h-full object-cover"
+              data-caption="XR 虛擬實境與擴增實境沉浸學習體驗（Wikimedia Commons）" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
+            <div class="absolute bottom-4 left-5 right-5">
+              <span class="px-3 py-1 rounded-full bg-cyan-500 text-slate-950 font-black text-xs">嘉義市級核心基地</span>
+              <h3 class="text-2xl font-black text-white mt-2">嘉義市 5G XR 數位共學中心</h3>
+            </div>
+          </div>
+          <div class="p-6">
+            <p id="tech-live-desc" class="text-slate-200 text-base leading-relaxed">
+              戴上 XR 沉浸式頭顯，學生可直接「走進」太陽系行星軌道與蝴蝶微觀鱗片構造，把抽象科學概念轉化為立體可互動的真實體驗。
+            </p>
+            <p class="text-xs text-slate-400 mt-4 pt-3 border-t border-white/10">實景圖說：VR/XR 沉浸式頭戴裝置（Wikimedia Commons）</p>
+          </div>
+        </div>
+
+        <!-- 右側 7 欄：四大互動智慧教學模組 -->
+        <div class="lg:col-span-7 grid sm:grid-cols-2 gap-4">
+          <button class="tech-card text-left glass-dark rounded-2xl p-6 border-2 border-cyan-400 cursor-pointer transition hover:-translate-y-1"
+            data-desc="戴上 XR 沉浸式頭顯，學生可直接「走進」太陽系行星軌道與蝴蝶微觀鱗片構造，把抽象科學概念轉化為立體可互動的真實體驗。">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-2xl mb-4"><i class="fa-solid fa-cubes"></i></div>
+            <h4 class="text-xl font-black text-white">抽象知識立體視覺化</h4>
+            <p class="text-slate-300 text-sm mt-2 leading-relaxed">結合天文星體運行與生態微觀結構，打造身歷其境 XR 探索課堂。</p>
+          </button>
+
+          <button class="tech-card text-left glass-dark rounded-2xl p-6 border border-white/15 hover:border-emerald-400/60 cursor-pointer transition hover:-translate-y-1"
+            data-desc="透過 5G 高速低延遲網路，蘭潭主播教室即時串聯嘉義市夥伴學校進行跨校直播共學，共享優質師資並縮短城鄉數位落差。">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-2xl mb-4"><i class="fa-solid fa-network-wired"></i></div>
+            <h4 class="text-xl font-black text-white">5G 跨校直播共學</h4>
+            <p class="text-slate-300 text-sm mt-2 leading-relaxed">串聯嘉義市各校進行同步互動課程，實現教育資源零距離共享。</p>
+          </button>
+
+          <button class="tech-card text-left glass-dark rounded-2xl p-6 border border-white/15 hover:border-amber-400/60 cursor-pointer transition hover:-translate-y-1"
+            data-desc="引導孩子善用生成式 AI 擔任智慧學伴，進行雙語口說對話、生態探究資料統整與數位故事創作，同時扎根 AI 素養與思辨力。">
+            <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-2xl mb-4"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <h4 class="text-xl font-black text-white">AI 賦能專題探究</h4>
+            <p class="text-slate-300 text-sm mt-2 leading-relaxed">培養學生運用 AI 整理資訊、雙語互動與創意表達的未來關鍵力。</p>
+          </button>
+
+          <button class="tech-card text-left glass-dark rounded-2xl p-6 border border-white/15 hover:border-sky-400/60 cursor-pointer transition hover:-translate-y-1"
+            data-desc="導入智慧化數位工具協助行政彙整與教學備課，實質減輕教師繁瑣行政負擔，讓師長能把最珍貴的心力留給每一位孩子。">
+            <div class="w-12 h-12 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-2xl mb-4"><i class="fa-solid fa-gauge-high"></i></div>
+            <h4 class="text-xl font-black text-white">校務數位減負與治理</h4>
+            <p class="text-slate-300 text-sm mt-2 leading-relaxed">透過 AI 校務數位轉型，提升行政效能並回歸以愛為本的教學陪伴。</p>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 6：永續建築標竿 — 附設幼兒園「蘭星樓」
+  ========================================================= -->
+  <section id="architecture" class="py-24 bg-gradient-to-b from-slate-50 to-emerald-50/60 text-slate-900">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-emerald-600 font-black tracking-widest text-sm uppercase">04 • 2026 TAIWAN ARCHITECTURE SUSTAINABILITY AWARD</span>
+          <h2 class="font-serif-display text-3xl sm:text-5xl font-black text-slate-900 mt-2">永續建築標竿：附設幼兒園「蘭星樓」</h2>
+        </div>
+        <!-- 三種光影微氣候互動切換 -->
+        <div class="inline-flex items-center gap-1.5 bg-slate-900 p-1.5 rounded-full shadow-lg self-start md:self-auto">
+          <button class="arch-btn px-4 py-1.5 rounded-full bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer transition" data-mode="breeze">
+            <i class="fa-solid fa-wind mr-1"></i>微風通風
+          </button>
+          <button class="arch-btn px-4 py-1.5 rounded-full text-slate-200 hover:text-white font-bold text-sm cursor-pointer transition" data-mode="sunlight">
+            <i class="fa-solid fa-sun mr-1"></i>自然採光
+          </button>
+          <button class="arch-btn px-4 py-1.5 rounded-full text-slate-200 hover:text-white font-bold text-sm cursor-pointer transition" data-mode="starlight">
+            <i class="fa-solid fa-star mr-1"></i>星象美學
+          </button>
+        </div>
+      </div>
+
+      <div class="reveal glass-light rounded-3xl overflow-hidden shadow-2xl border border-emerald-200">
+        <div class="relative aspect-[21/9] min-h-[300px] overflow-hidden bg-slate-900">
+          <img id="arch-photo"
+            src="https://commons.wikimedia.org/wiki/Special:FilePath/Beitou_Library_front.jpg?width=1600"
+            alt="台灣自然採光通風永續綠建築意象"
+            class="img-swap-fade zoomable w-full h-full object-cover arch-filter-breeze"
+            data-caption="台灣自然採光與生態通風木構綠建築意象參考（台北北投綠建築／Wikimedia Commons），象徵蘭潭國小蘭星樓永續空間理念" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent"></div>
+          <div class="absolute bottom-6 left-6 right-6 text-white max-w-4xl">
+            <span class="px-3.5 py-1 rounded-full bg-emerald-400/25 border border-emerald-300/50 text-emerald-200 font-bold text-xs">
+              榮獲 2026 台灣建築永續獎 • 會呼吸的永續校園
+            </span>
+            <h3 id="arch-headline" class="text-2xl sm:text-4xl font-black mt-3">
+              會呼吸的永續綠建築——順應嘉義微風與生態對流
+            </h3>
+            <p id="arch-copy" class="text-slate-200 text-base sm:text-lg mt-2">
+              配置大面開窗與深遮陽廊道，自然引進清爽對流微風，顯著降低空調能耗，讓空間本身成為幼兒的第三位老師。
+            </p>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 bg-white">
+          <div class="p-7">
+            <div class="flex items-center gap-3 text-emerald-700 font-black text-xl mb-2">
+              <i class="fa-solid fa-wind"></i><span>生態通風與自然採光</span>
+            </div>
+            <p class="text-slate-600 text-base leading-relaxed">順應基地風向與日照角度，引入柔和天光與自然風，落實低碳節能。</p>
+          </div>
+          <div class="p-7">
+            <div class="flex items-center gap-3 text-amber-600 font-black text-xl mb-2">
+              <i class="fa-solid fa-star"></i><span>星象美學與童趣語彙</span>
+            </div>
+            <p class="text-slate-600 text-base leading-relaxed">呼應蘭潭天文特色，於建築立面與活動角落融入星軌光影美學。</p>
+          </div>
+          <div class="p-7">
+            <div class="flex items-center gap-3 text-sky-700 font-black text-xl mb-2">
+              <i class="fa-solid fa-child-reaching"></i><span>無界限生態學習場域</span>
+            </div>
+            <p class="text-slate-600 text-base leading-relaxed">室內教室無縫銜接戶外蝴蝶食草綠地，讓永續教育融入幼兒每一天。</p>
+          </div>
+        </div>
+        <div class="px-7 py-3 bg-slate-100 text-xs text-slate-500">
+          ※ 上圖為台灣代表性木構永續綠建築實景意象參考（Wikimedia Commons），用以視覺化呈現蘭星樓之自然採光、通風與永續綠建築精神。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 7：國際教育交流與全人體育（實景城市＋運動寫真）
+  ========================================================= -->
+  <section id="global-sports" class="py-24 bg-[#061022]">
+    <div class="max-w-7xl mx-auto px-6 space-y-20">
+      <!-- Part A: 台日菲國際交流實景互動 -->
+      <div class="reveal">
+        <div class="mb-10">
+          <span class="text-amber-400 font-bold tracking-widest text-sm uppercase">05-1 • INTERNATIONAL EXCHANGE</span>
+          <h2 class="font-serif-display text-3xl sm:text-5xl font-black text-white mt-2">台日菲跨國姊妹校深度交流</h2>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8 items-stretch">
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <button class="intl-btn text-left glass-dark rounded-2xl p-5 border-2 border-amber-400 cursor-pointer transition hover:translate-x-1"
+              data-route="臺灣嘉義 ✈ 日本大阪"
+              data-schools="大阪堺市立光明台北小學校・守口市四葉小學（よつば小学校）"
+              data-desc="與大阪兩所友好小學展開實體互訪、入班共學、營養午餐體驗與傳統文化交流，讓台日學童建立跨越國界的真摯友誼。"
+              data-img="https://commons.wikimedia.org/wiki/Special:FilePath/Osaka_Castle_at_Night,_November_2016.jpg?width=1200"
+              data-caption="日本大阪城夜景實景——大阪友好交流學校所在城市（Wikimedia Commons）">
+              <div class="flex items-center justify-between">
+                <span class="text-amber-300 font-black text-lg"><i class="fa-solid fa-torii-gate mr-2"></i>日本・大阪</span>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 font-bold">2 所交流校</span>
+              </div>
+              <p class="text-white font-bold text-base mt-2">堺市立光明台北小學校 / 守口市四葉小學</p>
+            </button>
+
+            <button class="intl-btn text-left glass-dark rounded-2xl p-5 border border-white/15 hover:border-sky-400/60 cursor-pointer transition hover:translate-x-1"
+              data-route="臺灣嘉義 ✈ 日本熊本"
+              data-schools="日本熊本 玉名町小学校"
+              data-desc="與日本九州熊本玉名町小学校進行深度校際互訪與課程分享，將嘉義蘭潭的星空與蝴蝶故事帶到熊本校園！"
+              data-img="https://commons.wikimedia.org/wiki/Special:FilePath/Kumamoto_Castle_Keep_Tower_20230103.jpg?width=1200"
+              data-caption="日本熊本城天守閣實景——熊本玉名町小学校交流城市（Wikimedia Commons）">
+              <div class="flex items-center justify-between">
+                <span class="text-sky-300 font-black text-lg"><i class="fa-solid fa-torii-gate mr-2"></i>日本・熊本</span>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 font-bold">友好交流校</span>
+              </div>
+              <p class="text-white font-bold text-base mt-2">熊本 玉名町小学校</p>
+            </button>
+
+            <button class="intl-btn text-left glass-dark rounded-2xl p-5 border border-white/15 hover:border-emerald-400/60 cursor-pointer transition hover:translate-x-1"
+              data-route="臺灣嘉義 ✈ 菲律賓"
+              data-schools="菲律賓 Mother Lourdes Learning School"
+              data-desc="與菲律賓 Mother Lourdes Learning School 展開全英語線上共學與文化交流，讓蘭潭孩子在真實國際語境中自信開口溝通！"
+              data-img="https://commons.wikimedia.org/wiki/Special:FilePath/Manila,_Rizal_Park_skyline,_Philippines.jpg?width=1200"
+              data-caption="菲律賓馬尼拉黎剎公園天際線實景——台菲國際交流意象（Wikimedia Commons）">
+              <div class="flex items-center justify-between">
+                <span class="text-emerald-300 font-black text-lg"><i class="fa-solid fa-earth-asia mr-2"></i>菲律賓</span>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">雙語共學夥伴</span>
+              </div>
+              <p class="text-white font-bold text-base mt-2">Mother Lourdes Learning School</p>
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 glass-dark rounded-3xl overflow-hidden border border-sky-400/30 flex flex-col">
+            <div class="relative aspect-[16/9] overflow-hidden bg-slate-900">
+              <img id="intl-photo"
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Osaka_Castle_at_Night,_November_2016.jpg?width=1200"
+                alt="國際交流城市實景"
+                class="img-swap-fade zoomable w-full h-full object-cover"
+                data-caption="日本大阪城夜景實景——大阪友好交流學校所在城市（Wikimedia Commons）" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+              <div class="absolute top-4 left-4 px-4 py-1.5 rounded-full bg-slate-950/80 border border-amber-400/50 text-amber-300 font-black text-sm">
+                <i class="fa-solid fa-plane mr-1.5"></i><span id="intl-route">臺灣嘉義 ✈ 日本大阪</span>
+              </div>
+            </div>
+            <div class="p-7">
+              <h3 id="intl-schools" class="text-2xl font-black text-white">大阪堺市立光明台北小學校・守口市四葉小學（よつば小学校）</h3>
+              <p id="intl-desc" class="text-slate-300 text-base mt-3 leading-relaxed">
+                與大阪兩所友好小學展開實體互訪、入班共學、營養午餐體驗與傳統文化交流，讓台日學童建立跨越國界的真摯友誼。
+              </p>
+              <p id="intl-caption" class="text-xs text-slate-400 mt-4 pt-3 border-t border-white/10">
+                日本大阪城夜景實景——大阪友好交流學校所在城市（Wikimedia Commons）
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part B: 全人體育 4 格實景寫真卡 -->
+      <div class="reveal">
+        <div class="mb-10">
+          <span class="text-emerald-400 font-bold tracking-widest text-sm uppercase">05-2 • HOLISTIC SPORTS & HEALTHY CAMPUS</span>
+          <h2 class="font-serif-display text-3xl sm:text-5xl font-black text-white mt-2">全人體育與特色競技團隊</h2>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="photo-card glass-dark rounded-3xl overflow-hidden border border-emerald-400/30">
+            <div class="aspect-[4/3] overflow-hidden">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Holland_Lake_Park,_Chiayi_(Taiwan).jpg?width=900"
+                alt="嘉義蘭潭後山綠林步道實景"
+                class="zoom-img zoomable w-full h-full object-cover"
+                data-caption="嘉義蘭潭風景區後山自然林道實景——環繞蘭潭競跑賽周邊自然環境（Wikimedia Commons）" />
+            </div>
+            <div class="p-5">
+              <span class="text-xs font-bold text-amber-300">校園年度盛事</span>
+              <h3 class="text-xl font-black text-white mt-1">環繞蘭潭競跑賽</h3>
+              <p class="text-slate-300 text-sm mt-2 leading-relaxed">親師生齊步挑戰蘭潭湖光山色步道，成為蘭潭人最難忘的成長儀式。</p>
+            </div>
+          </div>
+
+          <div class="photo-card glass-dark rounded-3xl overflow-hidden border border-sky-400/30">
+            <div class="aspect-[4/3] overflow-hidden">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Swimming_Pool.jpg?width=900"
+                alt="標準游泳池實景"
+                class="zoom-img zoomable w-full h-full object-cover"
+                data-caption="標準游泳池泳道實景——呼應蘭潭國小游泳隊培訓（Wikimedia Commons）" />
+            </div>
+            <div class="p-5">
+              <span class="text-xs font-bold text-sky-300">水域安全與競技</span>
+              <h3 class="text-xl font-black text-white mt-1">游泳隊</h3>
+              <p class="text-slate-300 text-sm mt-2 leading-relaxed">扎根水域自救能力與專業泳技訓練，在碧波中鍛鍊心肺與毅力。</p>
+            </div>
+          </div>
+
+          <div class="photo-card glass-dark rounded-3xl overflow-hidden border border-amber-400/30">
+            <div class="aspect-[4/3] overflow-hidden">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/All-weather_running_track.jpg?width=900"
+                alt="田徑標準跑道實景"
+                class="zoom-img zoomable w-full h-full object-cover"
+                data-caption="全天候標準田徑跑道實景——呼應蘭潭國小田徑隊訓練（Wikimedia Commons）" />
+            </div>
+            <div class="p-5">
+              <span class="text-xs font-bold text-amber-300">速度與耐力突破</span>
+              <h3 class="text-xl font-black text-white mt-1">田徑隊</h3>
+              <p class="text-slate-300 text-sm mt-2 leading-relaxed">精進起跑爆發與長跑耐力，挑戰自我紀錄，屢創佳績為校爭光。</p>
+            </div>
+          </div>
+
+          <div class="photo-card glass-dark rounded-3xl overflow-hidden border border-emerald-400/30">
+            <div class="aspect-[4/3] overflow-hidden">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Badminton_IMG_2590.jpg?width=900"
+                alt="羽球運動實景"
+                class="zoom-img zoomable w-full h-full object-cover"
+                data-caption="羽球競技實景——呼應蘭潭國小羽球隊敏捷反應與團隊默契訓練（Wikimedia Commons）" />
+            </div>
+            <div class="p-5">
+              <span class="text-xs font-bold text-emerald-300">敏捷反應與默契</span>
+              <h3 class="text-xl font-black text-white mt-1">羽球隊</h3>
+              <p class="text-slate-300 text-sm mt-2 leading-relaxed">培養步法協調、戰術專注力與雙打團隊合作默契。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       FOOTER：從蘭潭出發 × 聯絡資訊與圖片授權來源說明
+  ========================================================= -->
+  <footer class="py-20 bg-gradient-to-b from-[#061022] to-[#02060f] border-t border-white/10">
+    <div class="max-w-5xl mx-auto px-6 text-center">
+      <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-400 via-emerald-400 to-sky-500 p-1 mx-auto mb-6 shadow-2xl cursor-pointer hover:scale-110 transition" onclick="window.photoApp.confetti()">
+        <div class="w-full h-full rounded-2xl bg-[#071326] flex items-center justify-center">
+          <i class="fa-solid fa-star text-4xl text-amber-300"></i>
+        </div>
+      </div>
+
+      <h2 class="font-serif-display text-3xl sm:text-5xl font-black text-white leading-tight">
+        從蘭潭出發，<br />
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-emerald-300 to-sky-300">讓每個孩子閃耀獨特光芒</span>
+      </h2>
+      <p class="text-slate-300 text-lg mt-4">嘉義市東區蘭潭國民小學（Lantan Elementary School）• 邱榮輝 校長</p>
+
+      <div class="mt-8 flex flex-wrap justify-center gap-4">
+        <button onclick="window.photoApp.confetti()" class="px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-black text-sm flex items-center gap-2 hover:scale-105 transition cursor-pointer shadow-lg">
+          <i class="fa-solid fa-wand-sparkles"></i>
+          <span>點亮蘭潭星空</span>
+        </button>
+        <button id="btn-copy-url" class="px-6 py-3 rounded-full glass-dark hover:bg-white/15 text-sky-300 font-bold text-sm flex items-center gap-2 transition cursor-pointer">
+          <i class="fa-solid fa-link"></i>
+          <span>複製本頁公開網址</span>
+        </button>
+        <a href="index.html" class="px-6 py-3 rounded-full glass-dark hover:bg-white/15 text-amber-300 font-bold text-sm flex items-center gap-2 transition">
+          <i class="fa-solid fa-display"></i>
+          <span>切換至 16:9 簡報放映版</span>
+        </a>
+      </div>
+
+      <div class="mt-10 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400">
+        <p><i class="fa-solid fa-location-dot text-amber-400 mr-1.5"></i>嘉義市東區小雅路 419 號</p>
+        <p>
+          <a href="https://www.ltes.cy.edu.tw" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition">
+            <i class="fa-solid fa-globe text-sky-400 mr-1.5"></i>https://www.ltes.cy.edu.tw
+          </a>
+        </p>
+      </div>
+
+      <p class="mt-6 text-xs text-slate-500 leading-relaxed max-w-3xl mx-auto">
+        實景影像授權說明：本頁所引用之嘉義蘭潭實景、台灣紫斑蝶／青斑蝶與原生蜜源食草植物、國際雙子星天文台（NOIRLab）、ESO 巡天望遠鏡、NASA 小行星影像、永續建築意象、台日菲交流城市與運動場域照片，均取自 Wikimedia Commons、NASA 與 ESO 公開授權圖庫（CC / Public Domain）。點擊任一照片皆可放大檢視完整圖說。
+      </p>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       全螢幕照片放大燈箱（Lightbox）
+  ========================================================= -->
+  <div id="lightbox-modal" role="dialog" aria-modal="true" aria-label="實景照片放大檢視">
+    <div class="relative max-w-5xl w-full flex flex-col items-center">
+      <button id="btn-close-lightbox" class="self-end mb-3 px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-sm flex items-center gap-2 cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+        <span>關閉 (Esc)</span>
+      </button>
+      <img id="lightbox-img" src="" alt="放大實景圖" class="max-h-[78vh] max-w-full rounded-2xl shadow-2xl border border-white/20 object-contain bg-slate-950" />
+      <p id="lightbox-caption" class="text-slate-200 text-sm sm:text-base mt-4 text-center max-w-3xl leading-relaxed"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Toast 提示
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      // 1. 頂部閱讀進度條
+      const scrollBar = document.getElementById('scroll-progress');
+      window.addEventListener('scroll', () => {
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docH > 0 ? (window.scrollY / docH) * 100 : 0;
+        scrollBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      }, { passive: true });
+
+      // 2. 捲動進場偵測（IntersectionObserver）與數字跳動計數
+      let countersStarted = false;
+      function startCounters() {
+        if (countersStarted) return;
+        countersStarted = true;
+        document.querySelectorAll('.count-up').forEach((el) => {
+          const target = parseInt(el.dataset.target, 10) || 0;
+          const start = performance.now();
+          const dur = 1000;
+          function tick(now) {
+            const p = Math.min((now - start) / dur, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = Math.round(eased * target);
+            if (p < 1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        });
+      }
+
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            if (entry.target.querySelector('.count-up')) startCounters();
+          }
+        });
+      }, { threshold: 0.14 });
+
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      // 3. Hero 三大實景切換
+      const heroBg = document.getElementById('hero-bg-img');
+      const heroPreview = document.getElementById('hero-preview-img');
+      const heroCaption = document.getElementById('hero-caption').querySelector('span');
+      const heroBtns = document.querySelectorAll('.hero-scene-btn');
+
+      heroBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          heroBtns.forEach((b) => {
+            b.className = 'hero-scene-btn px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-sm cursor-pointer transition border border-white/20';
+          });
+          btn.className = 'hero-scene-btn px-4 py-2 rounded-full bg-amber-400 text-slate-950 font-black text-sm cursor-pointer transition hover:scale-105';
+          heroBg.style.opacity = '0.35';
+          setTimeout(() => {
+            heroBg.src = btn.dataset.src;
+            heroPreview.src = btn.dataset.src;
+            heroPreview.dataset.caption = btn.dataset.caption;
+            heroCaption.textContent = btn.dataset.caption;
+            heroBg.style.opacity = '1';
+          }, 180);
+        });
+      });
+
+      // 4. Section 1：七大圖像互動切換實景
+      const visionTiles = document.querySelectorAll('.vision-tile');
+      const visionPhoto = document.getElementById('vision-photo');
+      const visionBadge = document.getElementById('vision-badge');
+      const visionTitle = document.getElementById('vision-title');
+      const visionDesc = document.getElementById('vision-desc');
+      const visionCaption = document.getElementById('vision-caption').querySelector('span');
+
+      visionTiles.forEach((tile) => {
+        tile.addEventListener('click', () => {
+          visionTiles.forEach((t) => {
+            t.classList.remove('bg-amber-400/15', 'border-2', 'border-amber-400');
+            t.classList.add('bg-slate-900/80', 'border', 'border-white/15');
+          });
+          tile.classList.remove('bg-slate-900/80', 'border', 'border-white/15');
+          tile.classList.add('bg-amber-400/15', 'border-2', 'border-amber-400');
+
+          visionPhoto.style.opacity = '0.25';
+          setTimeout(() => {
+            visionPhoto.src = tile.dataset.img;
+            visionPhoto.dataset.caption = tile.dataset.caption;
+            visionBadge.textContent = tile.dataset.badge;
+            visionTitle.textContent = tile.dataset.title;
+            visionDesc.textContent = tile.dataset.desc;
+            visionCaption.textContent = tile.dataset.caption;
+            visionPhoto.style.opacity = '1';
+          }, 160);
+        });
+      });
+
+      // 5. Section 3：天文實景縮圖切換 & 近地小行星切換
+      const astroMainImg = document.getElementById('astro-main-img');
+      const astroMainTag = document.getElementById('astro-main-tag');
+      const astroMainCaption = document.getElementById('astro-main-caption');
+      const astroThumbs = document.querySelectorAll('.astro-thumb');
+
+      astroThumbs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          astroThumbs.forEach((b) => {
+            b.classList.remove('border-amber-400');
+            b.classList.add('border-white/15');
+          });
+          btn.classList.remove('border-white/15');
+          btn.classList.add('border-amber-400');
+
+          astroMainImg.style.opacity = '0.25';
+          setTimeout(() => {
+            astroMainImg.src = btn.dataset.src;
+            astroMainImg.dataset.caption = btn.dataset.caption;
+            astroMainTag.textContent = btn.dataset.tag;
+            astroMainCaption.textContent = btn.dataset.caption;
+            astroMainImg.style.opacity = '1';
+          }, 150);
+        });
+      });
+
+      const phaBtns = document.querySelectorAll('.pha-btn');
+      const phaReadout = document.getElementById('pha-readout');
+      phaBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          phaBtns.forEach((b) => {
+            b.className = 'pha-btn px-3.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 font-black text-sm cursor-pointer transition';
+          });
+          btn.className = 'pha-btn px-3.5 py-1.5 rounded-xl bg-rose-500/30 border-2 border-rose-400 text-rose-100 font-black text-sm cursor-pointer transition';
+          phaReadout.textContent = btn.dataset.text;
+        });
+      });
+
+      // 6. Section 4：蝴蝶與原生植物實景互動圖鑑
+      const ecoSpecies = [
+        {
+          name: '紫斑蝶（小紫斑蝶）',
+          sci: 'Euploea tulliolus koxinga',
+          role: '校園代表蝶種',
+          desc: '蘭潭校園蝴蝶園區最閃耀的主角之一！在陽光下翅膀會折射出迷人幻紫光澤，喜愛聚集於高士佛澤蘭吸食花蜜。',
+          en: '"Purple Crow butterflies sip nectar from native flowers in our school garden!"',
+          img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Euploea_tulliolus_koxinga_ventral_view_20150202.jpg?width=1200',
+          thumb: 'https://commons.wikimedia.org/wiki/Special:FilePath/Euploea_tulliolus_koxinga_ventral_view_20150202.jpg?width=320',
+          credit: '實景照片：台灣原生小紫斑蝶（Wikimedia Commons）'
+        },
+        {
+          name: '青斑蝶',
+          sci: 'Tirumala limniace',
+          role: '校園常見蝶種',
+          desc: '優雅淡青斑紋展翅飛舞於蘭潭生態廊道間，學生可透過長期生態觀察紀錄牠們的訪花行為與季節遷徙足跡。',
+          en: '"Blue Tiger butterflies flutter across our eco-corridor all year round."',
+          img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Butterfly_p1100275_cropped.jpg?width=1200',
+          thumb: 'https://commons.wikimedia.org/wiki/Special:FilePath/Butterfly_p1100275_cropped.jpg?width=320',
+          credit: '實景照片：台灣拍攝之青斑蝶（Wikimedia Commons）'
+        },
+        {
+          name: '澤蘭屬（高士佛澤蘭同屬）',
+          sci: 'Eupatorium spp. (Taiwan Native)',
+          role: '明星蜜源植物',
+          desc: '蘭潭復育的高士佛澤蘭屬於台灣原生澤蘭家族，花朵富含吸引斑蝶的天然芳香與花蜜，盛開期成為群蝶聚會的夢幻舞台！',
+          en: '"Eupatorium blossoms are magnets for butterflies in our campus sanctuary."',
+          img: 'https://commons.wikimedia.org/wiki/Special:FilePath/%E5%8F%B0%E7%81%A3%E6%BE%A4%E8%98%AD_Eupatorium_heterophyllum_-%E5%8F%B0%E7%81%A3%E6%B8%85%E5%A2%83%E8%BE%B2%E5%A0%B4_Cingjing_Farm,_Taiwan-_(15071601883).jpg?width=1200',
+          thumb: 'https://commons.wikimedia.org/wiki/Special:FilePath/%E5%8F%B0%E7%81%A3%E6%BE%A4%E8%98%AD_Eupatorium_heterophyllum_-%E5%8F%B0%E7%81%A3%E6%B8%85%E5%A2%83%E8%BE%B2%E5%A0%B4_Cingjing_Farm,_Taiwan-_(15071601883).jpg?width=320',
+          credit: '實景照片：台灣原生澤蘭（Wikimedia Commons）'
+        },
+        {
+          name: '木芙蓉',
+          sci: 'Hibiscus mutabilis',
+          role: '變色蜜源植物',
+          desc: '清晨初綻為潔白、午後漸轉嬌紅，素有「三醉芙蓉」之美譽，為秋冬季節的蝴蝶與授粉昆蟲提供豐沛花蜜。',
+          en: '"Cotton rosemallow changes colors from morning white to afternoon pink!"',
+          img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mufurong1.jpg?width=1200',
+          thumb: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mufurong1.jpg?width=320',
+          credit: '實景照片：木芙蓉花朵實拍（Wikimedia Commons）'
+        },
+        {
+          name: '魚木',
+          sci: 'Crateva adansonii / religiosa',
+          role: '端紅蝶食草樹種',
+          desc: '春季綻放如煙火般的金白花海，葉片更是端紅蝶與黑點粉蝶幼蟲成長不可或缺的專屬食草家園。',
+          en: '"The Spider Tree feeds colorful caterpillars and blooms in golden white."',
+          img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Crateva_religiosa_(537070231).jpg?width=1200',
+          thumb: 'https://commons.wikimedia.org/wiki/Special:FilePath/Crateva_religiosa_(537070231).jpg?width=320',
+          credit: '實景照片：魚木開花實拍（Wikimedia Commons）'
+        },
+        {
+          name: '馬兜鈴',
+          sci: 'Aristolochia spp.',
+          role: '鳳蝶專屬食草',
+          desc: '紅紋鳳蝶、大紅紋鳳蝶與黃裳鳳蝶幼蟲的專屬食草，成功復育馬兜鈴象徵蘭潭校園已建立成熟穩定的蝴蝶棲地！',
+          en: '"Dutchman\'s pipe vines are vital host plants for swallowtail caterpillars."',
+          img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Aristolochia_macrophylla_on_tree.jpg?width=1200',
+          thumb: 'https://commons.wikimedia.org/wiki/Special:FilePath/Aristolochia_macrophylla_on_tree.jpg?width=320',
+          credit: '實景照片：馬兜鈴藤蔓與葉片實拍（Wikimedia Commons）'
+        },
+        {
+          name: '槲櫟',
+          sci: 'Quercus aliena',
+          role: '珍稀原生食草',
+          desc: '台灣珍貴的殼斗科原生植物，是多種灰蝶幼蟲的重要寄主植物，展現蘭潭國小守護本土生物多樣性的用心。',
+          en: '"Oriental White Oak helps protect native Taiwanese biodiversity."',
+          img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Quercus_aliena_kz02.jpg?width=1200',
+          thumb: 'https://commons.wikimedia.org/wiki/Special:FilePath/Quercus_aliena_kz02.jpg?width=320',
+          credit: '實景照片：槲櫟葉片實拍（Wikimedia Commons）'
+        },
+        {
+          name: '過山香',
+          sci: 'Clausena excavata',
+          role: '鳳蝶幼蟲育嬰房',
+          desc: '芸香科原生灌木，葉片輕揉會散發淡雅柑橘香氣，是玉帶鳳蝶、黑鳳蝶與無尾鳳蝶最鍾愛的產卵食草植物。',
+          en: '"Fragrant Clausena leaves shelter hungry swallowtail larvae safely."',
+          img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bak_Kay%C3%A8e_Kuny%C3%A8t.jpg?width=1200',
+          thumb: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bak_Kay%C3%A8e_Kuny%C3%A8t.jpg?width=320',
+          credit: '實景照片：過山香（Clausena excavata）實拍（Wikimedia Commons）'
+        }
+      ];
+
+      const ecoTabs = document.getElementById('eco-tabs');
+      const ecoThumbs = document.getElementById('eco-thumbs');
+      const ecoPhoto = document.getElementById('eco-photo');
+      const ecoRole = document.getElementById('eco-role-badge');
+      const ecoSci = document.getElementById('eco-sci');
+      const ecoName = document.getElementById('eco-name');
+      const ecoDesc = document.getElementById('eco-desc');
+      const ecoEn = document.getElementById('eco-en');
+      const ecoCredit = document.getElementById('eco-credit');
+
+      function selectEco(idx) {
+        const sp = ecoSpecies[idx];
+        ecoTabs.querySelectorAll('button').forEach((b, i) => {
+          b.className = i === idx
+            ? 'px-4 py-2 rounded-full bg-slate-900 text-amber-300 font-black text-sm shadow-md cursor-pointer transition scale-105'
+            : 'px-4 py-2 rounded-full bg-white text-slate-700 hover:bg-emerald-100 hover:text-emerald-900 font-bold text-sm border border-emerald-200 cursor-pointer transition';
+        });
+        ecoThumbs.querySelectorAll('button').forEach((b, i) => {
+          b.className = i === idx
+            ? 'rounded-xl overflow-hidden aspect-square border-2 border-emerald-600 ring-2 ring-emerald-400/50 cursor-pointer transition scale-105'
+            : 'rounded-xl overflow-hidden aspect-square border border-slate-200 opacity-75 hover:opacity-100 cursor-pointer transition';
+        });
+
+        ecoPhoto.style.opacity = '0.25';
+        setTimeout(() => {
+          ecoPhoto.src = sp.img;
+          ecoPhoto.alt = sp.name;
+          ecoPhoto.dataset.caption = `${sp.name}（${sp.sci}）— ${sp.credit}`;
+          ecoRole.textContent = sp.role;
+          ecoSci.textContent = sp.sci;
+          ecoName.textContent = sp.name;
+          ecoDesc.textContent = sp.desc;
+          ecoEn.textContent = sp.en;
+          ecoCredit.textContent = sp.credit;
+          ecoPhoto.style.opacity = '1';
+        }, 140);
+      }
+
+      ecoSpecies.forEach((sp, i) => {
+        const tab = document.createElement('button');
+        tab.textContent = sp.name;
+        tab.addEventListener('click', () => selectEco(i));
+        ecoTabs.appendChild(tab);
+
+        const th = document.createElement('button');
+        th.title = sp.name;
+        th.innerHTML = `<img src="${sp.thumb}" alt="${sp.name}" class="w-full h-full object-cover" />`;
+        th.addEventListener('click', () => selectEco(i));
+        ecoThumbs.appendChild(th);
+      });
+      selectEco(0);
+
+      // 7. Section 5：5G XR / AI 卡片互動
+      const techCards = document.querySelectorAll('.tech-card');
+      const techLiveDesc = document.getElementById('tech-live-desc');
+      techCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          techCards.forEach((c) => {
+            c.classList.remove('border-2', 'border-cyan-400');
+            c.classList.add('border', 'border-white/15');
+          });
+          card.classList.remove('border', 'border-white/15');
+          card.classList.add('border-2', 'border-cyan-400');
+          techLiveDesc.textContent = card.dataset.desc;
+        });
+      });
+
+      // 8. Section 6：蘭星樓三大情境光影切換
+      const archConfig = {
+        breeze: {
+          cls: 'arch-filter-breeze',
+          headline: '會呼吸的永續綠建築——順應嘉義微風與生態對流',
+          copy: '配置大面開窗與深遮陽廊道，自然引進清爽對流微風，顯著降低空調能耗，讓空間本身成為幼兒的第三位老師。'
+        },
+        sunlight: {
+          cls: 'arch-filter-sunlight',
+          headline: '柔和自然採光設計——濾除烈日眩光的節能學習空間',
+          copy: '透過精準日照計算與深挑簷遮陽，將嘉義陽光化為均勻柔和的自然天光，守護幼兒視力並實現建築減碳。'
+        },
+        starlight: {
+          cls: 'arch-filter-starlight',
+          headline: '星象美學與童趣幾何——將蘭潭星空融入日常建築語彙',
+          copy: '呼應蘭潭天文教育特色，於外觀立面、窗景與活動角落織入星軌光影，無縫串聯戶外蝴蝶食草綠地。'
+        }
+      };
+
+      const archPhoto = document.getElementById('arch-photo');
+      const archHeadline = document.getElementById('arch-headline');
+      const archCopy = document.getElementById('arch-copy');
+      const archBtns = document.querySelectorAll('.arch-btn');
+
+      archBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.mode;
+          const cfg = archConfig[mode];
+          archBtns.forEach((b) => {
+            b.className = b === btn
+              ? 'arch-btn px-4 py-1.5 rounded-full bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer transition'
+              : 'arch-btn px-4 py-1.5 rounded-full text-slate-200 hover:text-white font-bold text-sm cursor-pointer transition';
+          });
+          archPhoto.classList.remove('arch-filter-breeze', 'arch-filter-sunlight', 'arch-filter-starlight');
+          archPhoto.classList.add(cfg.cls);
+          archHeadline.textContent = cfg.headline;
+          archCopy.textContent = cfg.copy;
+        });
+      });
+
+      // 9. Section 7：國際交流城市切換
+      const intlBtns = document.querySelectorAll('.intl-btn');
+      const intlPhoto = document.getElementById('intl-photo');
+      const intlRoute = document.getElementById('intl-route');
+      const intlSchools = document.getElementById('intl-schools');
+      const intlDesc = document.getElementById('intl-desc');
+      const intlCaption = document.getElementById('intl-caption');
+
+      intlBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          intlBtns.forEach((b) => {
+            b.classList.remove('border-2', 'border-amber-400');
+            b.classList.add('border', 'border-white/15');
+          });
+          btn.classList.remove('border', 'border-white/15');
+          btn.classList.add('border-2', 'border-amber-400');
+
+          intlPhoto.style.opacity = '0.25';
+          setTimeout(() => {
+            intlPhoto.src = btn.dataset.img;
+            intlPhoto.dataset.caption = btn.dataset.caption;
+            intlRoute.textContent = btn.dataset.route;
+            intlSchools.textContent = btn.dataset.schools;
+            intlDesc.textContent = btn.dataset.desc;
+            intlCaption.textContent = btn.dataset.caption;
+            intlPhoto.style.opacity = '1';
+          }, 150);
+        });
+      });
+
+      // 10. 全螢幕照片燈箱（Lightbox）
+      const lightbox = document.getElementById('lightbox-modal');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lightboxCaption = document.getElementById('lightbox-caption');
+
+      function openLightbox(src, caption) {
+        lightboxImg.src = src;
+        lightboxCaption.textContent = caption || '';
+        lightbox.classList.add('open');
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+      }
+
+      document.addEventListener('click', (e) => {
+        const img = e.target.closest('img.zoomable');
+        if (img) {
+          openLightbox(img.src, img.dataset.caption || img.alt);
+        }
+      });
+
+      document.getElementById('btn-close-lightbox').addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+      });
+
+      // 11. 慶祝彩帶粒子系統
+      const cCanvas = document.getElementById('confetti-canvas');
+      const cctx = cCanvas.getContext('2d');
+      let confettiPieces = [];
+      let confettiActive = false;
+
+      function resizeConfetti() {
+        cCanvas.width = window.innerWidth;
+        cCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti() {
+        const colors = ['#f5b73b', '#fde047', '#10b981', '#38bdf8', '#fb7185', '#ffffff'];
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight * 0.78;
+        for (let i = 0; i < 110; i++) {
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.5;
+          const speed = Math.random() * 14 + 7;
+          confettiPieces.push({
+            x: cx + (Math.random() - 0.5) * 320,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 3,
+            size: Math.random() * 9 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.25,
+            life: 1
+          });
+        }
+        showToast('星耀蘭天・蝶舞永續，為蘭潭國小喝采！');
+        if (!confettiActive) {
+          confettiActive = true;
+          requestAnimationFrame(animateConfetti);
+        }
+      }
+
+      function animateConfetti() {
+        cctx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        confettiPieces = confettiPieces.filter((p) => p.life > 0 && p.y < cCanvas.height + 60);
+        confettiPieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.vx *= 0.99;
+          p.rot += p.vrot;
+          p.life -= 0.009;
+          cctx.save();
+          cctx.translate(p.x, p.y);
+          cctx.rotate(p.rot);
+          cctx.globalAlpha = Math.max(0, p.life);
+          cctx.fillStyle = p.color;
+          cctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.6);
+          cctx.restore();
+        });
+        if (confettiPieces.length > 0) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          confettiActive = false;
+          cctx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        }
+      }
+
+      document.getElementById('btn-confetti').addEventListener('click', launchConfetti);
+
+      document.getElementById('btn-copy-url').addEventListener('click', () => {
+        const url = window.location.href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => showToast('已複製本頁公開網址！')).catch(() => showToast(url));
+        } else {
+          showToast(url);
+        }
+      });
+
+      window.photoApp = { confetti: launchConfetti };
+    })();
+  </script>
+</body>
+</html>
