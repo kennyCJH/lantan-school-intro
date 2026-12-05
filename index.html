@@ -6,10 +6,10 @@
   <title>嘉義市東區蘭潭國民小學（Lantan Elementary School）學校介紹</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Noto Sans TC -->
+  <!-- Google Fonts: Noto Sans TC + Noto Serif TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
   <!-- Font Awesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
@@ -17,7 +17,7 @@
     :root {
       --slide-w: 1920px;
       --slide-h: 1080px;
-      --navy-deep: #071326;
+      --navy-deep: #061022;
       --navy-card: #0e2240;
       --gold-warm: #f5b73b;
       --emerald-eco: #10b981;
@@ -32,12 +32,16 @@
     body {
       margin: 0;
       padding: 0;
-      background-color: #030914;
+      background-color: #020712;
       color: #f8fafc;
       font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
       overflow: hidden;
       width: 100vw;
       height: 100vh;
+    }
+
+    .font-serif-display {
+      font-family: 'Noto Serif TC', 'Noto Sans TC', serif;
     }
 
     /* 16:9 舞台與自適應縮放容器 */
@@ -49,7 +53,10 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 40%, #0d2142 0%, #030914 100%);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.14), transparent 45%),
+        radial-gradient(circle at 50% 40%, #0d2142 0%, #020712 100%);
     }
 
     #slide-stage {
@@ -57,25 +64,44 @@
       width: var(--slide-w);
       height: var(--slide-h);
       transform-origin: center center;
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
+      box-shadow: 0 36px 110px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
       overflow: hidden;
       background-color: var(--navy-deep);
     }
 
-    /* 投影片單頁樣式 */
+    /* 動態背景粒子與星空星軌 Canvas */
+    #ambient-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* 慶祝彩帶粒子 Canvas */
+    #celebration-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    /* 投影片單頁樣式與方向轉場 */
     .slide {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      padding: 64px 84px 86px 84px;
+      padding: 60px 84px 88px 84px;
       display: none;
       flex-direction: column;
       justify-content: space-between;
       opacity: 0;
-      transition: opacity 0.4s ease, transform 0.4s ease;
-      background-color: #071326;
+      background-color: #061022;
       overflow: hidden;
     }
 
@@ -85,37 +111,258 @@
       z-index: 2;
     }
 
+    .slide.enter-next {
+      animation: slideEnterNext 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .slide.enter-prev {
+      animation: slideEnterPrev 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes slideEnterNext {
+      from { opacity: 0; transform: translateX(48px) scale(0.985); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    @keyframes slideEnterPrev {
+      from { opacity: 0; transform: translateX(-48px) scale(0.985); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    /* 投影片進場交錯動畫 */
+    .slide [data-stagger] {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+
+    .slide.active [data-stagger] {
+      animation: staggerRise 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(var(--stagger-i, 0) * 75ms + 80ms);
+    }
+
+    @keyframes staggerRise {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
     /* 星空與自然紋理背景裝飾 */
     .bg-starfield {
       background-image:
-        radial-gradient(2px 2px at 120px 140px, rgba(255,255,255,0.6), transparent),
-        radial-gradient(1.5px 1.5px at 420px 90px, rgba(245,183,59,0.7), transparent),
+        radial-gradient(2px 2px at 140px 150px, rgba(255,255,255,0.65), transparent),
+        radial-gradient(1.5px 1.5px at 420px 90px, rgba(245,183,59,0.75), transparent),
         radial-gradient(2px 2px at 880px 210px, rgba(255,255,255,0.5), transparent),
-        radial-gradient(1.5px 1.5px at 1420px 130px, rgba(56,189,248,0.6), transparent),
+        radial-gradient(1.5px 1.5px at 1420px 130px, rgba(56,189,248,0.65), transparent),
         radial-gradient(2px 2px at 1720px 310px, rgba(255,255,255,0.6), transparent),
-        radial-gradient(1.5px 1.5px at 260px 840px, rgba(16,185,129,0.6), transparent),
-        radial-gradient(2px 2px at 1580px 880px, rgba(245,183,59,0.5), transparent),
-        linear-gradient(135deg, #061021 0%, #0b2244 52%, #07292a 100%);
+        radial-gradient(1.5px 1.5px at 260px 840px, rgba(16,185,129,0.65), transparent),
+        radial-gradient(2px 2px at 1580px 880px, rgba(245,183,59,0.55), transparent),
+        radial-gradient(ellipse at 85% 15%, rgba(56, 189, 248, 0.16), transparent 50%),
+        radial-gradient(ellipse at 15% 85%, rgba(16, 185, 129, 0.18), transparent 52%),
+        linear-gradient(135deg, #050d1d 0%, #0a1f40 52%, #06282a 100%);
     }
 
     .bg-light-clean {
-      background: linear-gradient(135deg, #f8fafc 0%, #eef6ff 55%, #ecfdf5 100%);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(245, 183, 59, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.13), transparent 40%),
+        linear-gradient(135deg, #f8fafc 0%, #eef6ff 52%, #ecfdf5 100%);
       color: #0f172a;
     }
 
-    /* 玻璃擬態卡片 */
+    /* 玻璃擬態卡片與互動 3D Spotlight */
     .glass-dark {
-      background: rgba(15, 34, 66, 0.72);
-      backdrop-filter: blur(14px);
+      background: rgba(13, 30, 60, 0.72);
+      backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
     }
 
     .glass-light {
       background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
       border: 1px solid rgba(15, 23, 42, 0.08);
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    .interactive-card {
+      position: relative;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.3s ease,
+                  border-color 0.3s ease,
+                  background-color 0.3s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+      overflow: hidden;
+    }
+
+    .interactive-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 50%),
+        var(--spot-color, rgba(245, 183, 59, 0.18)),
+        transparent 62%
+      );
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .interactive-card:hover::before {
+      opacity: 1;
+    }
+
+    .interactive-card > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .interactive-card.glass-dark:hover {
+      border-color: rgba(245, 183, 59, 0.55);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), 0 0 26px rgba(245, 183, 59, 0.16);
+    }
+
+    .interactive-card.glass-light:hover {
+      border-color: rgba(16, 185, 129, 0.45);
+      box-shadow: 0 22px 46px rgba(15, 23, 42, 0.14), 0 0 24px rgba(16, 185, 129, 0.14);
+    }
+
+    /* 選取高亮態 */
+    .profile-tile {
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .profile-tile:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: rgba(245, 183, 59, 0.75) !important;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .profile-tile.selected {
+      border-color: #f5b73b !important;
+      background: linear-gradient(160deg, rgba(245, 183, 59, 0.22), rgba(15, 23, 42, 0.92)) !important;
+      box-shadow: 0 0 0 2px rgba(245, 183, 59, 0.6), 0 18px 36px rgba(245, 183, 59, 0.22);
+      transform: translateY(-4px) scale(1.02);
+    }
+
+    /* 互動點擊提示徽章 */
+    .hint-pulse {
+      animation: softPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 183, 59, 0.42); }
+      50% { box-shadow: 0 0 0 10px rgba(245, 183, 59, 0); }
+    }
+
+    /* 慢速旋轉星軌 */
+    .orbit-spin {
+      animation: orbitRotate 52s linear infinite;
+    }
+
+    .orbit-spin-reverse {
+      animation: orbitRotateReverse 36s linear infinite;
+    }
+
+    @keyframes orbitRotate {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    @keyframes orbitRotateReverse {
+      from { transform: rotate(360deg); }
+      to   { transform: rotate(0deg); }
+    }
+
+    /* 流光掃過動畫 */
+    .shimmer-bar {
+      background-size: 200% 100%;
+      animation: shimmerFlow 3.2s linear infinite;
+    }
+
+    @keyframes shimmerFlow {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* 蘭星樓微風與日光動畫 */
+    @keyframes breezeDrift {
+      0% { transform: translateX(-18px); opacity: 0.2; }
+      50% { transform: translateX(18px); opacity: 0.85; }
+      100% { transform: translateX(-18px); opacity: 0.2; }
+    }
+
+    .breeze-wave {
+      animation: breezeDrift 3.6s ease-in-out infinite;
+    }
+
+    /* 雷達掃描圈 */
+    @keyframes radarPing {
+      0% { transform: scale(0.5); opacity: 0.9; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    .radar-ring {
+      animation: radarPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    /* 植物標籤互動按鈕 */
+    .eco-chip {
+      cursor: pointer;
+      transition: all 0.22s ease;
+      border: 1.5px solid transparent;
+    }
+
+    .eco-chip:hover {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.22);
+    }
+
+    .eco-chip.active-chip {
+      background: #0f172a !important;
+      color: #fde047 !important;
+      border-color: #f5b73b;
+      transform: scale(1.06);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.25);
+    }
+
+    /* XR/AI 互動項目 */
+    .tech-pill {
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .tech-pill:hover {
+      transform: translateX(6px);
+      border-color: rgba(56, 189, 248, 0.65) !important;
+      background: rgba(15, 34, 66, 0.96) !important;
+    }
+
+    .tech-pill.active-tech {
+      border-color: #f5b73b !important;
+      background: linear-gradient(90deg, rgba(245, 183, 59, 0.16), rgba(14, 34, 64, 0.95)) !important;
+      box-shadow: 0 0 20px rgba(245, 183, 59, 0.2);
+    }
+
+    /* 國際姊妹校互動項目 */
+    .sister-item {
+      cursor: pointer;
+      transition: all 0.22s ease;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin: 0 -12px;
+    }
+
+    .sister-item:hover {
+      background: rgba(56, 189, 248, 0.16);
+      transform: translateX(6px);
+    }
+
+    .sister-item.active-sister {
+      background: rgba(245, 183, 59, 0.2);
+      box-shadow: inset 3px 0 0 #f5b73b;
     }
 
     /* 畫筆標註 Canvas */
@@ -171,42 +418,89 @@
       top: 50%;
       transform: translateY(-50%);
       z-index: 45;
-      width: 64px;
-      height: 120px;
+      width: 58px;
+      height: 112px;
       border-radius: 20px;
-      background: rgba(15, 23, 42, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(15, 23, 42, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       color: rgba(255, 255, 255, 0.85);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 28px;
+      font-size: 26px;
       cursor: pointer;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
       transition: all 0.25s ease;
     }
 
     .nav-edge-btn:hover {
-      background: rgba(245, 183, 59, 0.9);
+      background: rgba(245, 183, 59, 0.95);
       color: #071326;
-      transform: translateY(-50%) scale(1.06);
+      transform: translateY(-50%) scale(1.08);
+      box-shadow: 0 0 24px rgba(245, 183, 59, 0.45);
+    }
+
+    /* 底部互動式圓點導覽條 */
+    #dot-nav {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 54;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: rgba(7, 17, 34, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #dot-nav.hidden-bar {
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      pointer-events: none;
+    }
+
+    .nav-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      border: none;
+      padding: 0;
+    }
+
+    .nav-dot:hover {
+      background: rgba(245, 183, 59, 0.85);
+      transform: scale(1.3);
+    }
+
+    .nav-dot.active {
+      width: 28px;
+      background: linear-gradient(90deg, #10b981, #38bdf8, #f5b73b);
+      box-shadow: 0 0 12px rgba(245, 183, 59, 0.55);
     }
 
     /* 底部控制列與自動隱藏 */
     #control-bar {
       position: fixed;
-      bottom: 20px;
+      bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 60;
-      background: rgba(9, 19, 38, 0.88);
+      background: rgba(9, 19, 38, 0.9);
       backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 9999px;
-      padding: 10px 22px;
+      padding: 9px 20px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       box-shadow: 0 15px 40px rgba(0, 0, 0, 0.65);
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
@@ -221,7 +515,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 9999px;
       font-size: 14px;
       font-weight: 700;
@@ -236,6 +530,7 @@
     .ctrl-btn:hover {
       background: rgba(255, 255, 255, 0.18);
       color: #ffffff;
+      transform: translateY(-1px);
     }
 
     .ctrl-btn.active {
@@ -259,23 +554,23 @@
       height: 100%;
       width: 10%;
       background: linear-gradient(90deg, #10b981, #38bdf8, #f5b73b);
-      transition: width 0.35s ease;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* 演講者備忘錄抽屜 */
     #speaker-notes-drawer {
       position: fixed;
-      bottom: 88px;
+      bottom: 120px;
       left: 50%;
       transform: translateX(-50%);
       width: min(1100px, 92vw);
-      max-height: 260px;
-      background: rgba(7, 17, 34, 0.95);
+      max-height: 250px;
+      background: rgba(7, 17, 34, 0.96);
       backdrop-filter: blur(18px);
       border: 1px solid rgba(245, 183, 59, 0.45);
       border-radius: 20px;
       padding: 20px 28px;
-      z-index: 55;
+      z-index: 58;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
       display: none;
       flex-direction: column;
@@ -284,6 +579,7 @@
 
     #speaker-notes-drawer.open {
       display: flex;
+      animation: staggerRise 0.25s ease-out;
     }
 
     #speaker-notes-content {
@@ -293,6 +589,31 @@
       color: #f1f5f9;
       user-select: text;
       padding-right: 8px;
+    }
+
+    /* Toast 提示 */
+    #toast-banner {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translate(-50%, -24px);
+      opacity: 0;
+      z-index: 120;
+      padding: 12px 24px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(245, 183, 59, 0.6);
+      color: #fef08a;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #toast-banner.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
     }
 
     /* 縮圖總覽模態框 */
@@ -359,6 +680,13 @@
       pointer-events: none;
     }
 
+    /* 縮圖內停用交錯隱藏 */
+    .thumb-scaler [data-stagger] {
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+    }
+
     /* 匯出 PDF 列印專用樣式 */
     @media print {
       @page {
@@ -399,21 +727,36 @@
         break-after: page !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
+        animation: none !important;
+        transform: none !important;
+      }
+
+      .slide [data-stagger] {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
       }
 
       #control-bar,
+      #dot-nav,
       .nav-edge-btn,
       #progress-bar-container,
       #speaker-notes-drawer,
       #overview-modal,
       #laser-pointer,
-      #drawing-canvas {
+      #drawing-canvas,
+      #ambient-canvas,
+      #celebration-canvas,
+      #toast-banner {
         display: none !important;
       }
     }
   </style>
 </head>
 <body>
+
+  <!-- 輕量互動提示 Toast -->
+  <div id="toast-banner"></div>
 
   <!-- 發光雷射筆 -->
   <div id="laser-pointer"></div>
@@ -429,20 +772,49 @@
   <!-- 主簡報舞台視口 -->
   <div id="presentation-viewport">
     <div id="slide-stage">
+      <!-- 動態星空連線 / 漂浮粒子背景層 -->
+      <canvas id="ambient-canvas" width="1920" height="1080"></canvas>
+      <!-- 慶祝粒子特效層 -->
+      <canvas id="celebration-canvas" width="1920" height="1080"></canvas>
       <!-- 透明螢光畫筆標註層 -->
       <canvas id="drawing-canvas" width="1920" height="1080"></canvas>
 
       <!-- =========================================================
            第 1 頁：封面頁
       ========================================================= -->
-      <section class="slide active bg-starfield" data-title="封面：嘉義市東區蘭潭國民小學"
+      <section class="slide active bg-starfield" data-theme="dark" data-title="封面：嘉義市東區蘭潭國民小學"
         data-notes="各位教育夥伴、貴賓以及關心蘭潭教育的好朋友們，大家好！我是嘉義市東區蘭潭國民小學的邱榮輝校長。非常榮幸今天能向大家介紹我們這所充滿星空夢想與生態生命力的學校——蘭潭國小。我們的辦學願景是『星耀蘭天・蝶舞永續・接軌國際的全人未來學校』。在蘭潭，我們仰望浩瀚宇宙、俯察校園生態，並透過數位科技與國際交流，陪伴每一個孩子找到屬於自己的發光舞台。接下來，請跟著我的簡報，一起走進蘭潭國小的精彩故事！">
-        <!-- 裝飾幾何光暈 -->
-        <div class="absolute -top-32 -right-32 w-[680px] h-[680px] rounded-full bg-amber-400/10 blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-40 -left-32 w-[720px] h-[720px] rounded-full bg-emerald-500/15 blur-3xl pointer-events-none"></div>
+        <!-- 裝飾幾何光暈與動態天文星軌 SVG -->
+        <div class="parallax-orb absolute -top-32 -right-32 w-[700px] h-[700px] rounded-full bg-amber-400/12 blur-3xl pointer-events-none"></div>
+        <div class="parallax-orb absolute -bottom-40 -left-32 w-[740px] h-[740px] rounded-full bg-emerald-500/16 blur-3xl pointer-events-none"></div>
+
+        <!-- 右側動態星象儀星軌裝飾 -->
+        <svg class="absolute -right-24 top-1/2 -translate-y-1/2 w-[760px] h-[760px] opacity-30 pointer-events-none z-0" viewBox="0 0 600 600" fill="none">
+          <g class="orbit-spin" style="transform-origin: 300px 300px;">
+            <circle cx="300" cy="300" r="250" stroke="url(#gradGold)" stroke-width="1.5" stroke-dasharray="8 10" />
+            <circle cx="550" cy="300" r="7" fill="#f5b73b" />
+            <circle cx="123" cy="123" r="5" fill="#38bdf8" />
+          </g>
+          <g class="orbit-spin-reverse" style="transform-origin: 300px 300px;">
+            <circle cx="300" cy="300" r="185" stroke="url(#gradEco)" stroke-width="1.5" stroke-dasharray="4 8" />
+            <circle cx="300" cy="115" r="6" fill="#10b981" />
+            <circle cx="460" cy="392" r="4" fill="#fde047" />
+          </g>
+          <circle cx="300" cy="300" r="110" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
+          <defs>
+            <linearGradient id="gradGold" x1="50" y1="50" x2="550" y2="550" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#f5b73b" />
+              <stop offset="1" stop-color="#38bdf8" stop-opacity="0.2" />
+            </linearGradient>
+            <linearGradient id="gradEco" x1="100" y1="500" x2="500" y2="100" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#10b981" />
+              <stop offset="1" stop-color="#f5b73b" stop-opacity="0.25" />
+            </linearGradient>
+          </defs>
+        </svg>
 
         <!-- 頂部校徽與識別標籤 -->
-        <div class="flex items-center justify-between z-10">
+        <div class="flex items-center justify-between z-10" data-stagger style="--stagger-i: 0;">
           <div class="flex items-center gap-5">
             <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-400 via-emerald-400 to-sky-500 p-1 shadow-lg">
               <div class="w-full h-full rounded-xl bg-[#071326] flex items-center justify-center">
@@ -462,21 +834,27 @@
 
         <!-- 中央核心主視覺 -->
         <div class="my-auto z-10 max-w-6xl">
-          <div class="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-2xl font-bold mb-8">
+          <div data-stagger style="--stagger-i: 1;" class="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-2xl font-bold mb-7">
             <i class="fa-solid fa-sparkles"></i>
             <span>教育無他，唯愛與榜樣</span>
           </div>
-          <h1 class="text-[88px] font-black leading-tight tracking-tight text-white drop-shadow-lg">
+          <h1 data-stagger style="--stagger-i: 2;" class="font-serif-display text-[92px] font-black leading-tight tracking-tight text-white drop-shadow-lg">
             嘉義市東區<span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-300">蘭潭國民小學</span>
           </h1>
-          <p class="text-[42px] font-bold text-sky-200 mt-6 tracking-wide leading-snug">
+          <p data-stagger style="--stagger-i: 3;" class="text-[42px] font-bold text-sky-200 mt-5 tracking-wide leading-snug">
             星耀蘭天・蝶舞永續・接軌國際的全人未來學校
           </p>
-          <div class="w-40 h-2 bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full mt-10"></div>
+          <div data-stagger style="--stagger-i: 4;" class="flex items-center gap-6 mt-9">
+            <div class="w-44 h-2 bg-gradient-to-r from-amber-400 via-sky-300 to-emerald-400 rounded-full shimmer-bar"></div>
+            <button onclick="window.slideApp.goTo(1)" class="hint-pulse px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-black text-xl flex items-center gap-3 hover:scale-105 transition cursor-pointer shadow-lg">
+              <span>開啟探索之旅</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
         </div>
 
-        <!-- 底部簡報人資訊與三大核心徽章 -->
-        <div class="flex items-end justify-between z-10 border-t border-white/15 pt-8">
+        <!-- 底部簡報人資訊與三大可點擊快速跳轉徽章 -->
+        <div data-stagger style="--stagger-i: 5;" class="flex items-end justify-between z-10 border-t border-white/15 pt-7">
           <div class="flex items-center gap-6">
             <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-[#071326] text-3xl font-black shadow-xl">
               邱
@@ -487,56 +865,60 @@
             </div>
           </div>
 
-          <div class="flex gap-6">
-            <div class="glass-dark px-7 py-4 rounded-2xl flex items-center gap-4">
-              <i class="fa-solid fa-trophy text-3xl text-amber-400"></i>
+          <div class="flex gap-5">
+            <button onclick="window.slideApp.goTo(3)" class="interactive-card glass-dark px-7 py-4 rounded-2xl flex items-center gap-4 text-left cursor-pointer group" title="點擊直達：教學卓越雙獎榮耀">
+              <i class="fa-solid fa-trophy text-3xl text-amber-400 group-hover:scale-110 transition"></i>
               <div>
-                <p class="text-slate-400 text-base">教育部最高榮譽</p>
+                <p class="text-slate-400 text-base flex items-center gap-2">教育部最高榮譽 <i class="fa-solid fa-arrow-up-right-from-square text-xs text-amber-300 opacity-75"></i></p>
                 <p class="text-xl font-bold text-white">教學卓越金・銀雙獎</p>
               </div>
-            </div>
-            <div class="glass-dark px-7 py-4 rounded-2xl flex items-center gap-4">
-              <i class="fa-solid fa-meteor text-3xl text-sky-400"></i>
+            </button>
+            <button onclick="window.slideApp.goTo(4)" class="interactive-card glass-dark px-7 py-4 rounded-2xl flex items-center gap-4 text-left cursor-pointer group" title="點擊直達：天文教育與小行星巡天">
+              <i class="fa-solid fa-meteor text-3xl text-sky-400 group-hover:scale-110 transition"></i>
               <div>
-                <p class="text-slate-400 text-base">國際天文認證</p>
+                <p class="text-slate-400 text-base flex items-center gap-2">國際天文認證 <i class="fa-solid fa-arrow-up-right-from-square text-xs text-sky-300 opacity-75"></i></p>
                 <p class="text-xl font-bold text-white">發現 14 顆小行星</p>
               </div>
-            </div>
-            <div class="glass-dark px-7 py-4 rounded-2xl flex items-center gap-4">
-              <i class="fa-solid fa-building-wheat text-3xl text-emerald-400"></i>
+            </button>
+            <button onclick="window.slideApp.goTo(7)" class="interactive-card glass-dark px-7 py-4 rounded-2xl flex items-center gap-4 text-left cursor-pointer group" title="點擊直達：蘭星樓綠建築">
+              <i class="fa-solid fa-building-wheat text-3xl text-emerald-400 group-hover:scale-110 transition"></i>
               <div>
-                <p class="text-slate-400 text-base">永續綠建築標竿</p>
+                <p class="text-slate-400 text-base flex items-center gap-2">永續綠建築標竿 <i class="fa-solid fa-arrow-up-right-from-square text-xs text-emerald-300 opacity-75"></i></p>
                 <p class="text-xl font-bold text-white">2026 台灣建築永續獎</p>
               </div>
-            </div>
+            </button>
           </div>
         </div>
       </section>
 
       <!-- =========================================================
-           第 2 頁：簡報大綱
+           第 2 頁：簡報大綱（可點擊直達單元）
       ========================================================= -->
-      <section class="slide bg-light-clean" data-title="簡報大綱：五大核心模組"
+      <section class="slide bg-light-clean" data-theme="light" data-title="簡報大綱：五大核心模組"
         data-notes="今天的簡報我為大家規劃了五大核心模組，帶大家全方位認識蘭潭國小。第一部分是『學校願景與七大圖像』，分享我們以愛與榜樣為核心的全人教育藍圖；第二部分是『教學卓越雙金榮耀』，見證國小部與附設幼兒園接連獲得教育部最高肯定的歷程；第三部分是『特色課程：天文、蝴蝶與科技』，也是蘭潭最引以為傲的三大課程品牌；第四部分介紹榮獲 2026 台灣建築永續獎的『蘭星樓』綠建築；最後則是『國際交流與全人發展』，展現孩子們走向世界的自信風采。">
         <!-- 頁首 -->
-        <div class="flex items-center justify-between border-b-2 border-slate-200 pb-6">
+        <div data-stagger style="--stagger-i: 0;" class="flex items-center justify-between border-b-2 border-slate-200 pb-5 z-10">
           <div>
-            <span class="text-emerald-600 font-black tracking-widest text-xl uppercase">PRESENTATION AGENDA</span>
+            <span class="text-emerald-600 font-black tracking-widest text-xl uppercase">PRESENTATION AGENDA • INTERACTIVE MAP</span>
             <h2 class="text-5xl font-black text-slate-900 mt-1">簡報大綱：五大核心發展主軸</h2>
           </div>
-          <div class="text-right">
+          <div class="flex items-center gap-4">
+            <span class="px-4 py-2 rounded-full bg-amber-100 text-amber-900 font-bold text-lg flex items-center gap-2">
+              <i class="fa-solid fa-hand-pointer"></i> 點擊任一模組卡片可快速跳轉
+            </span>
             <span class="px-5 py-2 rounded-full bg-slate-900 text-white font-bold text-xl">02 / 10</span>
           </div>
         </div>
 
-        <!-- 五大模組卡片網格 -->
-        <div class="grid grid-cols-5 gap-7 my-auto">
+        <!-- 五大可點擊模組卡片網格 -->
+        <div class="grid grid-cols-5 gap-7 my-auto z-10">
           <!-- 01 -->
-          <div class="glass-light rounded-3xl p-8 flex flex-col justify-between border-t-8 border-amber-500 h-[620px]">
+          <div data-stagger style="--stagger-i: 1; --spot-color: rgba(245, 158, 11, 0.16);" onclick="window.slideApp.goTo(2)"
+            class="interactive-card glass-light rounded-3xl p-8 flex flex-col justify-between border-t-8 border-amber-500 h-[620px] cursor-pointer group">
             <div>
               <div class="flex items-center justify-between mb-6">
-                <span class="text-6xl font-black text-amber-500/30">01</span>
-                <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl">
+                <span class="text-6xl font-black text-amber-500/30 group-hover:text-amber-500/60 transition">01</span>
+                <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl group-hover:scale-110 group-hover:rotate-6 transition">
                   <i class="fa-solid fa-compass"></i>
                 </div>
               </div>
@@ -545,17 +927,19 @@
                 秉持「有教無類、因材施教」，塑造「全人領航者」七大兒童核心素養圖像。
               </p>
             </div>
-            <div class="pt-4 border-t border-slate-200 text-amber-700 font-bold text-lg flex items-center gap-2">
-              <i class="fa-solid fa-heart"></i> 唯愛與榜樣
+            <div class="pt-4 border-t border-slate-200 text-amber-700 font-bold text-lg flex items-center justify-between">
+              <span class="flex items-center gap-2"><i class="fa-solid fa-heart"></i> 唯愛與榜樣</span>
+              <span class="opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition text-base">P.3 <i class="fa-solid fa-arrow-right"></i></span>
             </div>
           </div>
 
           <!-- 02 -->
-          <div class="glass-light rounded-3xl p-8 flex flex-col justify-between border-t-8 border-rose-500 h-[620px]">
+          <div data-stagger style="--stagger-i: 2; --spot-color: rgba(244, 63, 94, 0.16);" onclick="window.slideApp.goTo(3)"
+            class="interactive-card glass-light rounded-3xl p-8 flex flex-col justify-between border-t-8 border-rose-500 h-[620px] cursor-pointer group">
             <div>
               <div class="flex items-center justify-between mb-6">
-                <span class="text-6xl font-black text-rose-500/30">02</span>
-                <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-3xl">
+                <span class="text-6xl font-black text-rose-500/30 group-hover:text-rose-500/60 transition">02</span>
+                <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-3xl group-hover:scale-110 group-hover:rotate-6 transition">
                   <i class="fa-solid fa-award"></i>
                 </div>
               </div>
@@ -564,17 +948,19 @@
                 112 國小部銀質獎 × 115 幼兒園金質獎，星際與蝴蝶課程深獲全國肯定。
               </p>
             </div>
-            <div class="pt-4 border-t border-slate-200 text-rose-700 font-bold text-lg flex items-center gap-2">
-              <i class="fa-solid fa-medal"></i> 教育部教學卓越獎
+            <div class="pt-4 border-t border-slate-200 text-rose-700 font-bold text-lg flex items-center justify-between">
+              <span class="flex items-center gap-2"><i class="fa-solid fa-medal"></i> 教學卓越獎</span>
+              <span class="opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition text-base">P.4 <i class="fa-solid fa-arrow-right"></i></span>
             </div>
           </div>
 
           <!-- 03 -->
-          <div class="glass-light rounded-3xl p-8 flex flex-col justify-between border-t-8 border-sky-600 h-[620px]">
+          <div data-stagger style="--stagger-i: 3; --spot-color: rgba(2, 132, 199, 0.16);" onclick="window.slideApp.goTo(4)"
+            class="interactive-card glass-light rounded-3xl p-8 flex flex-col justify-between border-t-8 border-sky-600 h-[620px] cursor-pointer group">
             <div>
               <div class="flex items-center justify-between mb-6">
-                <span class="text-6xl font-black text-sky-600/30">03</span>
-                <div class="w-16 h-16 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-3xl">
+                <span class="text-6xl font-black text-sky-600/30 group-hover:text-sky-600/60 transition">03</span>
+                <div class="w-16 h-16 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-3xl group-hover:scale-110 group-hover:rotate-6 transition">
                   <i class="fa-solid fa-atom"></i>
                 </div>
               </div>
@@ -583,17 +969,19 @@
                 小行星巡天發現、校園原生食草復育，以及 5G XR 數位共學中心創新教學。
               </p>
             </div>
-            <div class="pt-4 border-t border-slate-200 text-sky-700 font-bold text-lg flex items-center gap-2">
-              <i class="fa-solid fa-microchip"></i> 跨域探究實踐
+            <div class="pt-4 border-t border-slate-200 text-sky-700 font-bold text-lg flex items-center justify-between">
+              <span class="flex items-center gap-2"><i class="fa-solid fa-microchip"></i> 跨域探究實踐</span>
+              <span class="opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition text-base">P.5-7 <i class="fa-solid fa-arrow-right"></i></span>
             </div>
           </div>
 
           <!-- 04 -->
-          <div class="glass-light rounded-3xl p-8 flex flex-col justify-between border-t-8 border-emerald-600 h-[620px]">
+          <div data-stagger style="--stagger-i: 4; --spot-color: rgba(16, 185, 129, 0.16);" onclick="window.slideApp.goTo(7)"
+            class="interactive-card glass-light rounded-3xl p-8 flex flex-col justify-between border-t-8 border-emerald-600 h-[620px] cursor-pointer group">
             <div>
               <div class="flex items-center justify-between mb-6">
-                <span class="text-6xl font-black text-emerald-600/30">04</span>
-                <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl">
+                <span class="text-6xl font-black text-emerald-600/30 group-hover:text-emerald-600/60 transition">04</span>
+                <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl group-hover:scale-110 group-hover:rotate-6 transition">
                   <i class="fa-solid fa-leaf"></i>
                 </div>
               </div>
@@ -602,17 +990,19 @@
                 榮獲 2026 台灣建築永續獎，結合自然採光通風與星象美學的幼兒學習基地。
               </p>
             </div>
-            <div class="pt-4 border-t border-slate-200 text-emerald-700 font-bold text-lg flex items-center gap-2">
-              <i class="fa-solid fa-tree"></i> 會呼吸的校園
+            <div class="pt-4 border-t border-slate-200 text-emerald-700 font-bold text-lg flex items-center justify-between">
+              <span class="flex items-center gap-2"><i class="fa-solid fa-tree"></i> 會呼吸的校園</span>
+              <span class="opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition text-base">P.8 <i class="fa-solid fa-arrow-right"></i></span>
             </div>
           </div>
 
           <!-- 05 -->
-          <div class="glass-light rounded-3xl p-8 flex flex-col justify-between border-t-8 border-indigo-600 h-[620px]">
+          <div data-stagger style="--stagger-i: 5; --spot-color: rgba(79, 70, 229, 0.16);" onclick="window.slideApp.goTo(8)"
+            class="interactive-card glass-light rounded-3xl p-8 flex flex-col justify-between border-t-8 border-indigo-600 h-[620px] cursor-pointer group">
             <div>
               <div class="flex items-center justify-between mb-6">
-                <span class="text-6xl font-black text-indigo-600/30">05</span>
-                <div class="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-3xl">
+                <span class="text-6xl font-black text-indigo-600/30 group-hover:text-indigo-600/60 transition">05</span>
+                <div class="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-3xl group-hover:scale-110 group-hover:rotate-6 transition">
                   <i class="fa-solid fa-earth-asia"></i>
                 </div>
               </div>
@@ -621,26 +1011,27 @@
                 台日菲跨國姊妹校深度共學，搭配環潭競跑、泳隊、田徑與羽球全人培育。
               </p>
             </div>
-            <div class="pt-4 border-t border-slate-200 text-indigo-700 font-bold text-lg flex items-center gap-2">
-              <i class="fa-solid fa-globe"></i> 立足嘉義・放眼世界
+            <div class="pt-4 border-t border-slate-200 text-indigo-700 font-bold text-lg flex items-center justify-between">
+              <span class="flex items-center gap-2"><i class="fa-solid fa-globe"></i> 立足嘉義・放眼世界</span>
+              <span class="opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition text-base">P.9 <i class="fa-solid fa-arrow-right"></i></span>
             </div>
           </div>
         </div>
 
         <!-- 頁尾 -->
-        <div class="flex justify-between items-center text-slate-500 text-lg font-medium">
+        <div class="flex justify-between items-center text-slate-500 text-lg font-medium z-10">
           <span>嘉義市東區蘭潭國民小學 • 學校簡介</span>
           <span>Lantan Elementary School</span>
         </div>
       </section>
 
       <!-- =========================================================
-           第 3 頁：學校願景與全人圖像
+           第 3 頁：學校願景與全人圖像（點擊互動聚焦探照燈）
       ========================================================= -->
-      <section class="slide bg-starfield" data-title="學校願景：「全人領航者」七大圖像"
+      <section class="slide bg-starfield" data-theme="dark" data-title="學校願景：「全人領航者」七大圖像"
         data-notes="在蘭潭國小，我們深信每個孩子都是一顆獨一無二的星星。我們以『有教無類、因材施教』為基石，並用『教育無他，唯愛與榜樣』作為全體教職員工的共同信念。為了讓孩子具備面對未來的關鍵能力，我們勾勒出『全人領航者』七大兒童圖像：從熱愛閱讀的閱讀者、勇於發問的探索者、具備美感的藝術家、動手實作的創客、懷抱熱情的夢想家、關懷地球的世界公民，到強健體魄的運動家。七大圖像環環相扣，陪伴孩子全方位成長。">
         <!-- 頁首 -->
-        <div class="flex items-center justify-between border-b border-white/15 pb-5">
+        <div data-stagger style="--stagger-i: 0;" class="flex items-center justify-between border-b border-white/15 pb-5 z-10">
           <div>
             <span class="text-amber-400 font-bold tracking-widest text-xl uppercase">01 • SCHOOL VISION & STUDENT PROFILE</span>
             <h2 class="text-5xl font-black text-white mt-1">學校願景：「全人領航者」七大兒童圖像</h2>
@@ -648,11 +1039,11 @@
           <span class="px-5 py-2 rounded-full glass-dark text-amber-300 font-bold text-xl">03 / 10</span>
         </div>
 
-        <!-- 主體內容：左側核心理念 + 右側七大圖像星圖 -->
-        <div class="grid grid-cols-12 gap-10 my-auto items-center">
+        <!-- 主體內容 -->
+        <div class="grid grid-cols-12 gap-10 my-auto items-center z-10">
           <!-- 左側 4 欄：辦學核心信念 -->
           <div class="col-span-4 flex flex-col gap-6">
-            <div class="glass-dark rounded-3xl p-8 border-l-8 border-amber-400">
+            <div data-stagger style="--stagger-i: 1;" class="interactive-card glass-dark rounded-3xl p-8 border-l-8 border-amber-400">
               <div class="flex items-center gap-4 mb-4">
                 <div class="w-14 h-14 rounded-2xl bg-amber-400/20 text-amber-300 flex items-center justify-center text-2xl">
                   <i class="fa-solid fa-hands-holding-child"></i>
@@ -667,7 +1058,7 @@
               </p>
             </div>
 
-            <div class="glass-dark rounded-3xl p-8 border-l-8 border-emerald-400">
+            <div data-stagger style="--stagger-i: 2;" class="interactive-card glass-dark rounded-3xl p-8 border-l-8 border-emerald-400">
               <div class="flex items-center gap-4 mb-4">
                 <div class="w-14 h-14 rounded-2xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center text-2xl">
                   <i class="fa-solid fa-heart-pulse"></i>
@@ -683,19 +1074,22 @@
             </div>
           </div>
 
-          <!-- 右側 8 欄：七大兒童圖像 -->
-          <div class="col-span-8 glass-dark rounded-3xl p-9 relative">
+          <!-- 右側 8 欄：七大兒童圖像互動星盤 -->
+          <div data-stagger style="--stagger-i: 3;" class="col-span-8 glass-dark rounded-3xl p-8 relative">
             <div class="flex items-center justify-between mb-6">
               <div class="flex items-center gap-3">
                 <i class="fa-solid fa-compass-drafting text-3xl text-sky-400"></i>
                 <h3 class="text-3xl font-black text-white">蘭潭兒童七大核心圖像（Holistic Navigator）</h3>
               </div>
-              <span class="text-sky-300 font-bold text-lg">全人發展・多元綻放</span>
+              <span class="px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 font-bold text-base flex items-center gap-2">
+                <i class="fa-solid fa-hand-pointer"></i> 點擊任一圖像查看亮點
+              </span>
             </div>
 
-            <div class="grid grid-cols-4 gap-5">
+            <div class="grid grid-cols-4 gap-5" id="profile-grid">
               <!-- 1. 閱讀者 -->
-              <div class="bg-slate-900/80 border border-sky-400/30 rounded-2xl p-6 flex flex-col items-center text-center">
+              <div class="profile-tile bg-slate-900/80 border border-sky-400/30 rounded-2xl p-6 flex flex-col items-center text-center"
+                data-name="閱讀者 Reader" data-icon="fa-book-open-reader" data-spotlight="推動中英雙語晨讀與主題書展，讓閱讀成為探索世界的起點。">
                 <div class="w-16 h-16 rounded-full bg-sky-500/20 text-sky-300 flex items-center justify-center text-3xl mb-3">
                   <i class="fa-solid fa-book-open-reader"></i>
                 </div>
@@ -705,7 +1099,8 @@
               </div>
 
               <!-- 2. 探索者 -->
-              <div class="bg-slate-900/80 border border-emerald-400/30 rounded-2xl p-6 flex flex-col items-center text-center">
+              <div class="profile-tile bg-slate-900/80 border border-emerald-400/30 rounded-2xl p-6 flex flex-col items-center text-center"
+                data-name="探索者 Explorer" data-icon="fa-magnifying-glass-chart" data-spotlight="結合校園天文台與蝴蝶復育園，讓孩子在真實場域動手探究。">
                 <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-3xl mb-3">
                   <i class="fa-solid fa-magnifying-glass-chart"></i>
                 </div>
@@ -715,7 +1110,8 @@
               </div>
 
               <!-- 3. 藝術家 -->
-              <div class="bg-slate-900/80 border border-pink-400/30 rounded-2xl p-6 flex flex-col items-center text-center">
+              <div class="profile-tile bg-slate-900/80 border border-pink-400/30 rounded-2xl p-6 flex flex-col items-center text-center"
+                data-name="藝術家 Artist" data-icon="fa-palette" data-spotlight="將蘭潭湖光、星象與彩蝶融入藝術創作，涵養細膩美感。">
                 <div class="w-16 h-16 rounded-full bg-pink-500/20 text-pink-300 flex items-center justify-center text-3xl mb-3">
                   <i class="fa-solid fa-palette"></i>
                 </div>
@@ -725,7 +1121,8 @@
               </div>
 
               <!-- 4. 創客 -->
-              <div class="bg-slate-900/80 border border-amber-400/30 rounded-2xl p-6 flex flex-col items-center text-center">
+              <div class="profile-tile bg-slate-900/80 border border-amber-400/30 rounded-2xl p-6 flex flex-col items-center text-center"
+                data-name="創客 Creator" data-icon="fa-robot" data-spotlight="於嘉義市 5G XR 中心與 AI 專題課中，實作跨領域科技作品。">
                 <div class="w-16 h-16 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center text-3xl mb-3">
                   <i class="fa-solid fa-robot"></i>
                 </div>
@@ -735,7 +1132,8 @@
               </div>
 
               <!-- 5. 夢想家 -->
-              <div class="bg-slate-900/80 border border-purple-400/30 rounded-2xl p-6 flex flex-col items-center text-center">
+              <div class="profile-tile bg-slate-900/80 border border-purple-400/30 rounded-2xl p-6 flex flex-col items-center text-center"
+                data-name="夢想家 Dreamer" data-icon="fa-rocket" data-spotlight="從仰望星空到發現 14 顆小行星，讓孩子相信夢想觸手可及。">
                 <div class="w-16 h-16 rounded-full bg-purple-500/20 text-purple-300 flex items-center justify-center text-3xl mb-3">
                   <i class="fa-solid fa-rocket"></i>
                 </div>
@@ -745,7 +1143,8 @@
               </div>
 
               <!-- 6. 世界公民 -->
-              <div class="bg-slate-900/80 border border-cyan-400/30 rounded-2xl p-6 flex flex-col items-center text-center">
+              <div class="profile-tile bg-slate-900/80 border border-cyan-400/30 rounded-2xl p-6 flex flex-col items-center text-center"
+                data-name="世界公民 Global Citizen" data-icon="fa-earth-americas" data-spotlight="透過台日菲跨國姊妹校交流與雙語課程，與世界分享家鄉之美。">
                 <div class="w-16 h-16 rounded-full bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-3xl mb-3">
                   <i class="fa-solid fa-earth-americas"></i>
                 </div>
@@ -755,7 +1154,8 @@
               </div>
 
               <!-- 7. 運動家 -->
-              <div class="bg-slate-900/80 border border-orange-400/30 rounded-2xl p-6 flex flex-col items-center text-center">
+              <div class="profile-tile bg-slate-900/80 border border-orange-400/30 rounded-2xl p-6 flex flex-col items-center text-center"
+                data-name="運動家 Athlete" data-icon="fa-person-running" data-spotlight="從環繞蘭潭競跑賽到泳隊、田徑與羽球，鍛鍊身心韌性。">
                 <div class="w-16 h-16 rounded-full bg-orange-500/20 text-orange-300 flex items-center justify-center text-3xl mb-3">
                   <i class="fa-solid fa-person-running"></i>
                 </div>
@@ -764,42 +1164,49 @@
                 <p class="text-slate-300 text-base mt-3">鍛鍊強健陽光體魄，展現團隊合作與運動家風範</p>
               </div>
 
-              <!-- 中央匯聚願景徽章 -->
-              <div class="bg-gradient-to-br from-amber-500/30 to-emerald-500/30 border-2 border-amber-300/60 rounded-2xl p-6 flex flex-col items-center justify-center text-center">
-                <i class="fa-solid fa-star text-4xl text-amber-300 mb-2"></i>
-                <h4 class="text-2xl font-black text-amber-200">全人領航者</h4>
-                <p class="text-white text-base mt-2 font-medium">七力合一<br>閃耀未來每一刻</p>
+              <!-- 第 8 格：動態聚焦看板 -->
+              <div id="profile-spotlight-box" class="bg-gradient-to-br from-amber-500/30 to-emerald-500/30 border-2 border-amber-300/70 rounded-2xl p-5 flex flex-col items-center justify-center text-center transition-all duration-300">
+                <i id="profile-spotlight-icon" class="fa-solid fa-star text-4xl text-amber-300 mb-2"></i>
+                <h4 id="profile-spotlight-title" class="text-2xl font-black text-amber-200">全人領航者</h4>
+                <p id="profile-spotlight-desc" class="text-white text-base mt-2 font-medium leading-relaxed">七力合一<br>閃耀未來每一刻</p>
               </div>
             </div>
           </div>
         </div>
 
         <!-- 頁尾 -->
-        <div class="flex justify-between items-center text-slate-400 text-lg">
+        <div class="flex justify-between items-center text-slate-400 text-lg z-10">
           <span>嘉義市東區蘭潭國民小學 • 學校願景與核心價值</span>
           <span>Holistic Navigator</span>
         </div>
       </section>
 
       <!-- =========================================================
-           第 4 頁：榮耀里程碑：教育部教學卓越獎雙獎肯定
+           第 4 頁：榮耀里程碑：教育部教學卓越獎雙獎肯定（互動慶祝特效）
       ========================================================= -->
-      <section class="slide bg-light-clean" data-title="榮耀里程碑：教育部教學卓越獎雙獎肯定"
+      <section class="slide bg-light-clean" data-theme="light" data-title="榮耀里程碑：教育部教學卓越獎雙獎肯定"
         data-notes="課程創新是學校發展的心臟。蘭潭國小教學團隊多年來深耕校本課程，接連獲得教育界最高殿堂——『教育部教學卓越獎』的雙重肯定！在 112 學年度，我們國小部團隊以『蘭天耀星際・潭文創寰宇』方案，將天文觀測融入跨域教學，榮獲全國教學卓越銀質獎；緊接著在 115 年度，我們附設幼兒園團隊更以『蝶夢蘭潭・生生不息』生態探究課程，一舉勇奪全國教學卓越金質獎！從星空到蝴蝶，國小與幼兒園攜手共好，展現了蘭潭課程的深度與永續生命力。">
         <!-- 頁首 -->
-        <div class="flex items-center justify-between border-b-2 border-slate-200 pb-5">
+        <div data-stagger style="--stagger-i: 0;" class="flex items-center justify-between border-b-2 border-slate-200 pb-5 z-10">
           <div>
             <span class="text-rose-600 font-black tracking-widest text-xl uppercase">02 • TEACHING EXCELLENCE MILESTONES</span>
             <h2 class="text-5xl font-black text-slate-900 mt-1">榮耀里程碑：教育部教學卓越獎雙獎肯定</h2>
           </div>
-          <span class="px-5 py-2 rounded-full bg-slate-900 text-white font-bold text-xl">04 / 10</span>
+          <div class="flex items-center gap-4">
+            <button id="btn-celebrate-award" class="hint-pulse px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 text-white font-black text-lg flex items-center gap-2 hover:scale-105 transition cursor-pointer shadow-md">
+              <i class="fa-solid fa-champagne-glasses"></i>
+              <span>點擊施放榮耀彩帶</span>
+            </button>
+            <span class="px-5 py-2 rounded-full bg-slate-900 text-white font-bold text-xl">04 / 10</span>
+          </div>
         </div>
 
-        <!-- 時間軸連接線 -->
-        <div class="my-auto flex flex-col gap-8">
+        <!-- 主體雙獎卡片 -->
+        <div class="my-auto flex flex-col gap-7 z-10">
           <div class="grid grid-cols-2 gap-12 items-stretch">
             <!-- 左卡：112 學年度 國小部 銀質獎 -->
-            <div class="glass-light rounded-3xl p-10 border-t-[10px] border-sky-500 flex flex-col justify-between relative overflow-hidden">
+            <div data-stagger style="--stagger-i: 1; --spot-color: rgba(14, 165, 233, 0.16);" onclick="window.slideApp.celebrate('silver')"
+              class="interactive-card glass-light rounded-3xl p-10 border-t-[10px] border-sky-500 flex flex-col justify-between relative overflow-hidden cursor-pointer">
               <div class="absolute -right-8 -top-8 text-slate-200/60 text-[160px] pointer-events-none">
                 <i class="fa-solid fa-medal"></i>
               </div>
@@ -833,12 +1240,13 @@
 
               <div class="mt-8 pt-5 border-t border-slate-200 flex items-center justify-between text-sky-700 font-bold text-xl">
                 <span>仰望星空・啟發無限想像</span>
-                <i class="fa-solid fa-star text-2xl"></i>
+                <span class="text-base text-sky-600 flex items-center gap-1"><i class="fa-solid fa-sparkles"></i> 點擊卡片喝采</span>
               </div>
             </div>
 
             <!-- 右卡：115 年度 附設幼兒園 金質獎 -->
-            <div class="glass-light rounded-3xl p-10 border-t-[10px] border-amber-500 flex flex-col justify-between relative overflow-hidden shadow-2xl">
+            <div data-stagger style="--stagger-i: 2; --spot-color: rgba(245, 158, 11, 0.22);" onclick="window.slideApp.celebrate('gold')"
+              class="interactive-card glass-light rounded-3xl p-10 border-t-[10px] border-amber-500 flex flex-col justify-between relative overflow-hidden shadow-2xl cursor-pointer">
               <div class="absolute -right-8 -top-8 text-amber-200/50 text-[160px] pointer-events-none">
                 <i class="fa-solid fa-trophy"></i>
               </div>
@@ -872,13 +1280,13 @@
 
               <div class="mt-8 pt-5 border-t border-slate-200 flex items-center justify-between text-amber-700 font-bold text-xl">
                 <span>俯察大地・守護生命奇蹟</span>
-                <i class="fa-solid fa-butterfly text-2xl"></i>
+                <span class="text-base text-amber-600 flex items-center gap-1"><i class="fa-solid fa-sparkles"></i> 點擊卡片喝采</span>
               </div>
             </div>
           </div>
 
           <!-- 底部串聯橫幅 -->
-          <div class="bg-slate-900 text-white rounded-2xl px-10 py-5 flex items-center justify-between">
+          <div data-stagger style="--stagger-i: 3;" class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white rounded-2xl px-10 py-5 flex items-center justify-between shadow-lg border border-amber-400/25">
             <div class="flex items-center gap-4 text-2xl font-bold">
               <i class="fa-solid fa-infinity text-amber-400 text-3xl"></i>
               <span>一校雙星・幼小銜接共榮：以系統化校本課程實踐「越在地、越國際」的教育典範</span>
@@ -888,19 +1296,19 @@
         </div>
 
         <!-- 頁尾 -->
-        <div class="flex justify-between items-center text-slate-500 text-lg font-medium">
+        <div class="flex justify-between items-center text-slate-500 text-lg font-medium z-10">
           <span>嘉義市東區蘭潭國民小學 • 教學卓越雙獎榮耀</span>
           <span>112 銀質獎 × 115 金質獎</span>
         </div>
       </section>
 
       <!-- =========================================================
-           第 5 頁：特色品牌 I：天文教育與小行星巡天
+           第 5 頁：特色品牌 I：天文教育與小行星巡天（數字跳動 + 互動雷達）
       ========================================================= -->
-      <section class="slide bg-starfield" data-title="特色品牌 I：天文教育與小行星巡天"
+      <section class="slide bg-starfield" data-theme="dark" data-title="特色品牌 I：天文教育與小行星巡天"
         data-notes="談到蘭潭國小，全台教育界第一個想到的就是我們的『天文教育』！我們不僅每年舉辦盛大的『諸羅春分天文日全國創意市集』，把艱深的天文知識轉化為全民同樂的科學嘉年華；更令人振奮的是，我們帶領孩子參與國際『雙子天文巡天計畫』（Twin Asteroid Search Campaign），讓小學生也能分析真實的天文觀測影像。截至目前，蘭潭師生團隊已經成功發現了 14 顆小行星，其中更包含 2 顆具有高度科學研究價值的近地潛在威脅小行星——2026 RF10 與 2026 VQ20！這是孩子們給全人類宇宙探索的珍貴獻禮。">
         <!-- 頁首 -->
-        <div class="flex items-center justify-between border-b border-white/15 pb-5">
+        <div data-stagger style="--stagger-i: 0;" class="flex items-center justify-between border-b border-white/15 pb-5 z-10">
           <div>
             <span class="text-sky-400 font-bold tracking-widest text-xl uppercase">03-1 • SIGNATURE BRAND: ASTRONOMY EDUCATION</span>
             <h2 class="text-5xl font-black text-white mt-1">特色品牌 I：天文教育與小行星巡天</h2>
@@ -909,9 +1317,9 @@
         </div>
 
         <!-- 主體內容 -->
-        <div class="grid grid-cols-12 gap-9 my-auto items-stretch">
+        <div class="grid grid-cols-12 gap-9 my-auto items-stretch z-10">
           <!-- 左側 5 欄：科普推廣與春分天文日 -->
-          <div class="col-span-5 glass-dark rounded-3xl p-9 flex flex-col justify-between border-t-4 border-sky-400">
+          <div data-stagger style="--stagger-i: 1;" class="col-span-5 interactive-card glass-dark rounded-3xl p-9 flex flex-col justify-between border-t-4 border-sky-400">
             <div>
               <div class="w-16 h-16 rounded-2xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-3xl mb-6">
                 <i class="fa-solid fa-telescope"></i>
@@ -938,8 +1346,8 @@
             </div>
           </div>
 
-          <!-- 右側 7 欄：雙子天文巡天計畫重大成果 -->
-          <div class="col-span-7 glass-dark rounded-3xl p-9 flex flex-col justify-between border-t-4 border-amber-400 relative overflow-hidden">
+          <!-- 右側 7 欄：雙子天文巡天計畫互動觀測台 -->
+          <div data-stagger style="--stagger-i: 2;" class="col-span-7 glass-dark rounded-3xl p-9 flex flex-col justify-between border-t-4 border-amber-400 relative overflow-hidden">
             <div class="absolute right-6 top-6 opacity-15 text-[140px] text-amber-300 pointer-events-none">
               <i class="fa-solid fa-meteor"></i>
             </div>
@@ -949,57 +1357,76 @@
                 <i class="fa-solid fa-globe"></i> 國際天文合作實踐
               </div>
               <h3 class="text-4xl font-black text-white mb-3">雙子天文巡天計畫（Asteroid Search）</h3>
-              <p class="text-xl text-slate-300 leading-relaxed mb-8">
+              <p class="text-xl text-slate-300 leading-relaxed mb-7">
                 師生運用專業天文影像分析軟體，判讀國際望遠鏡巡天數據，在浩瀚星海中追蹤未知天體軌跡。
               </p>
 
-              <!-- 關鍵數據 KPI 雙卡 -->
-              <div class="grid grid-cols-2 gap-6 mb-8">
-                <div class="bg-gradient-to-br from-amber-500/25 to-slate-900/90 border border-amber-400/40 rounded-2xl p-7">
+              <!-- 關鍵數據動態計數 KPI 雙卡 -->
+              <div class="grid grid-cols-2 gap-6 mb-6">
+                <div class="interactive-card bg-gradient-to-br from-amber-500/25 to-slate-900/90 border border-amber-400/40 rounded-2xl p-6">
                   <p class="text-amber-300 font-bold text-xl">師生累計發現</p>
                   <div class="flex items-baseline gap-3 mt-2">
-                    <span class="text-7xl font-black text-white">14</span>
+                    <span class="kpi-counter text-7xl font-black text-white" data-target="14">14</span>
                     <span class="text-3xl font-bold text-amber-300">顆小行星</span>
                   </div>
                   <p class="text-slate-300 text-lg mt-2">獲國際天文聯合會小行星中心（MPC）正式認證</p>
                 </div>
 
-                <div class="bg-gradient-to-br from-rose-500/25 to-slate-900/90 border border-rose-400/40 rounded-2xl p-7">
+                <div class="interactive-card bg-gradient-to-br from-rose-500/25 to-slate-900/90 border border-rose-400/40 rounded-2xl p-6">
                   <p class="text-rose-300 font-bold text-xl">近地潛在威脅小行星（PHA）</p>
                   <div class="flex items-baseline gap-3 mt-2">
-                    <span class="text-7xl font-black text-white">2</span>
+                    <span class="kpi-counter text-7xl font-black text-white" data-target="2">2</span>
                     <span class="text-3xl font-bold text-rose-300">顆重大發現</span>
                   </div>
                   <p class="text-slate-300 text-lg mt-2">對地球軌道安全監測具高度科學研究價值</p>
                 </div>
               </div>
 
-              <!-- 兩顆近地小行星編號徽章 -->
-              <div class="bg-slate-950/80 border border-white/15 rounded-2xl p-5 flex items-center justify-between">
-                <span class="text-slate-300 font-bold text-xl"><i class="fa-solid fa-crosshairs text-rose-400 mr-2"></i>近地潛在威脅小行星編號：</span>
-                <div class="flex gap-4">
-                  <span class="px-5 py-2 rounded-xl bg-rose-500/20 border border-rose-400 text-rose-200 font-black text-2xl tracking-wider">2026 RF10</span>
-                  <span class="px-5 py-2 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-200 font-black text-2xl tracking-wider">2026 VQ20</span>
+              <!-- 互動小行星雷達檢視器 -->
+              <div class="bg-slate-950/85 border border-white/15 rounded-2xl p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-200 font-bold text-xl flex items-center gap-3">
+                    <span class="relative flex h-4 w-4">
+                      <span class="radar-ring absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-4 w-4 bg-rose-500"></span>
+                    </span>
+                    點擊切換追蹤目標天體：
+                  </span>
+                  <div class="flex gap-3">
+                    <button class="asteroid-btn px-5 py-2 rounded-xl bg-rose-500/30 border-2 border-rose-400 text-rose-100 font-black text-xl tracking-wider cursor-pointer transition hover:scale-105"
+                      data-id="2026 RF10"
+                      data-detail="【2026 RF10】蘭潭師生透過雙子天文巡天計畫於觀測序列中精準標定移動光點，經國際小行星中心（MPC）確認列為近地潛在威脅小行星（PHA），展現國小師生接軌頂尖天文觀測的非凡實力！">
+                      2026 RF10
+                    </button>
+                    <button class="asteroid-btn px-5 py-2 rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-200 font-black text-xl tracking-wider cursor-pointer transition hover:scale-105"
+                      data-id="2026 VQ20"
+                      data-detail="【2026 VQ20】蘭潭天文團隊再次於國際巡天數據中捕捉高速位移天體，成功獲 MPC 正式登錄編號，成為本校發現的第 2 顆近地潛在威脅小行星，為地球行星防禦監測貢獻重要觀測紀錄！">
+                      2026 VQ20
+                    </button>
+                  </div>
                 </div>
+                <p id="asteroid-readout" class="text-slate-300 text-lg leading-relaxed pt-2 border-t border-white/10">
+                  【2026 RF10】蘭潭師生透過雙子天文巡天計畫於觀測序列中精準標定移動光點，經國際小行星中心（MPC）確認列為近地潛在威脅小行星（PHA），展現國小師生接軌頂尖天文觀測的非凡實力！
+                </p>
               </div>
             </div>
           </div>
         </div>
 
         <!-- 頁尾 -->
-        <div class="flex justify-between items-center text-slate-400 text-lg">
+        <div class="flex justify-between items-center text-slate-400 text-lg z-10">
           <span>嘉義市東區蘭潭國民小學 • 天文教育特色品牌</span>
           <span>Lantan Observatory & Asteroid Search</span>
         </div>
       </section>
 
       <!-- =========================================================
-           第 6 頁：特色品牌 II：蝴蝶生態復育與食草園區
+           第 6 頁：特色品牌 II：蝴蝶生態復育與食草園區（互動植物生態圖鑑）
       ========================================================= -->
-      <section class="slide bg-light-clean" data-title="特色品牌 II：蝴蝶生態復育與食草園區"
+      <section class="slide bg-light-clean" data-theme="light" data-title="特色品牌 II：蝴蝶生態復育與食草園區"
         data-notes="除了仰望星空，蘭潭國小更是一座會呼吸的生態樂園！我們在校園中精心復育了多樣化的台灣原生食草與蜜源植物，包括吸引紫斑蝶的高士佛澤蘭、保育類槲櫟、過山香、魚木、馬兜鈴以及木芙蓉等，讓校園四季都有蝴蝶翩翩起舞，成為孩子最真實的自然生態教室。更棒的是，我們將生態特色與雙語國際教育結合，例如外師 Jerson 與校內教師協同開發校訂跨域課程，帶領孩子用英語認識家鄉的蝴蝶與植物，讓本土生態成為孩子向世界介紹台灣的最佳語言。">
         <!-- 頁首 -->
-        <div class="flex items-center justify-between border-b-2 border-slate-200 pb-5">
+        <div data-stagger style="--stagger-i: 0;" class="flex items-center justify-between border-b-2 border-slate-200 pb-4 z-10">
           <div>
             <span class="text-emerald-600 font-black tracking-widest text-xl uppercase">03-2 • SIGNATURE BRAND: BUTTERFLY ECOLOGY & BILINGUAL</span>
             <h2 class="text-5xl font-black text-slate-900 mt-1">特色品牌 II：蝴蝶生態復育與食草園區</h2>
@@ -1008,93 +1435,131 @@
         </div>
 
         <!-- 四宮格生態卡片 -->
-        <div class="grid grid-cols-2 grid-rows-2 gap-7 my-auto">
+        <div class="grid grid-cols-2 grid-rows-2 gap-6 my-auto z-10">
           <!-- 宮格 1：原生蜜源植物復育 -->
-          <div class="glass-light rounded-3xl p-8 border-l-[10px] border-emerald-500 flex items-start gap-6">
-            <div class="w-20 h-20 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl shrink-0">
+          <div data-stagger style="--stagger-i: 1; --spot-color: rgba(16, 185, 129, 0.16);" class="interactive-card glass-light rounded-3xl p-7 border-l-[10px] border-emerald-500 flex items-start gap-6">
+            <div class="w-18 h-18 p-4 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl shrink-0">
               <i class="fa-solid fa-seedling"></i>
             </div>
             <div>
-              <h3 class="text-3xl font-black text-slate-900 mb-3">原生蜜源植物寶庫</h3>
+              <h3 class="text-3xl font-black text-slate-900 mb-2">原生蜜源植物寶庫</h3>
               <p class="text-xl text-slate-700 leading-relaxed mb-4">
                 廣植台灣原生種<strong>高士佛澤蘭</strong>、<strong>木芙蓉</strong>等優質蜜源植物，每逢花季吸引成群紫斑蝶與青斑蝶駐足採蜜，形成壯觀的校園生態廊道。
               </p>
-              <div class="flex gap-3">
-                <span class="px-4 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-base">高士佛澤蘭</span>
-                <span class="px-4 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-base">木芙蓉</span>
-                <span class="px-4 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-base">四季蝶舞</span>
+              <div class="flex flex-wrap gap-2.5">
+                <button class="eco-chip active-chip px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-base"
+                  data-plant="高士佛澤蘭"
+                  data-info="【蜜源明星】高士佛澤蘭花朵富含斑蝶所需的生物鹼與花蜜，盛開時常吸引數十隻紫斑蝶與青斑蝶齊聚飛舞！">
+                  高士佛澤蘭
+                </button>
+                <button class="eco-chip px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-base"
+                  data-plant="木芙蓉"
+                  data-info="【變色蜜源】木芙蓉清晨白花、午後轉粉紅，素有「三醉芙蓉」美名，提供秋冬季蝴蝶與蜂類珍貴蜜源。">
+                  木芙蓉
+                </button>
+                <span class="px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-base">四季蝶舞</span>
               </div>
             </div>
           </div>
 
           <!-- 宮格 2：多樣化食草植物棲地 -->
-          <div class="glass-light rounded-3xl p-8 border-l-[10px] border-teal-600 flex items-start gap-6">
-            <div class="w-20 h-20 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-4xl shrink-0">
+          <div data-stagger style="--stagger-i: 2; --spot-color: rgba(13, 148, 136, 0.16);" class="interactive-card glass-light rounded-3xl p-7 border-l-[10px] border-teal-600 flex items-start gap-6">
+            <div class="w-18 h-18 p-4 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-4xl shrink-0">
               <i class="fa-solid fa-leaf"></i>
             </div>
             <div>
-              <h3 class="text-3xl font-black text-slate-900 mb-3">多樣化食草植物棲地</h3>
+              <h3 class="text-3xl font-black text-slate-900 mb-2">多樣化食草植物棲地</h3>
               <p class="text-xl text-slate-700 leading-relaxed mb-4">
                 精心營造不同蝶種專屬育嬰房，復育<strong>槲櫟</strong>、<strong>過山香</strong>、<strong>魚木</strong>與<strong>馬兜鈴</strong>，完整守護卵、幼蟲、蛹到成蟲的變態歷程。
               </p>
-              <div class="flex flex-wrap gap-2">
-                <span class="px-4 py-1 rounded-full bg-teal-100 text-teal-800 font-bold text-base">槲櫟</span>
-                <span class="px-4 py-1 rounded-full bg-teal-100 text-teal-800 font-bold text-base">過山香</span>
-                <span class="px-4 py-1 rounded-full bg-teal-100 text-teal-800 font-bold text-base">魚木</span>
-                <span class="px-4 py-1 rounded-full bg-teal-100 text-teal-800 font-bold text-base">馬兜鈴</span>
+              <div class="flex flex-wrap gap-2.5">
+                <button class="eco-chip px-4 py-1.5 rounded-full bg-teal-100 text-teal-800 font-bold text-base"
+                  data-plant="槲櫟"
+                  data-info="【珍稀原生食草】槲櫟為台灣珍貴殼斗科植物，是多種灰蝶幼蟲的重要寄主植物，具高度原生種保育價值。">
+                  槲櫟
+                </button>
+                <button class="eco-chip px-4 py-1.5 rounded-full bg-teal-100 text-teal-800 font-bold text-base"
+                  data-plant="過山香"
+                  data-info="【鳳蝶育嬰房】芸香科過山香葉片散發獨特清香，是玉帶鳳蝶、黑鳳蝶與無尾鳳蝶最喜愛的幼蟲食草！">
+                  過山香
+                </button>
+                <button class="eco-chip px-4 py-1.5 rounded-full bg-teal-100 text-teal-800 font-bold text-base"
+                  data-plant="魚木"
+                  data-info="【端紅蝶最愛】魚木春季滿樹金白花海，更是端紅蝶與黑點粉蝶幼蟲成長不可或缺的專屬食草樹種。">
+                  魚木
+                </button>
+                <button class="eco-chip px-4 py-1.5 rounded-full bg-teal-100 text-teal-800 font-bold text-base"
+                  data-plant="馬兜鈴"
+                  data-info="【鳳蝶生態指標】馬兜鈴是紅紋鳳蝶、大紅紋鳳蝶與黃裳鳳蝶幼蟲的專屬食草，象徵校園生態多樣性成熟。">
+                  馬兜鈴
+                </button>
               </div>
             </div>
           </div>
 
           <!-- 宮格 3：沉浸式自然生態教室 -->
-          <div class="glass-light rounded-3xl p-8 border-l-[10px] border-amber-500 flex items-start gap-6">
-            <div class="w-20 h-20 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-4xl shrink-0">
+          <div data-stagger style="--stagger-i: 3; --spot-color: rgba(245, 158, 11, 0.16);" class="interactive-card glass-light rounded-3xl p-7 border-l-[10px] border-amber-500 flex items-start gap-6">
+            <div class="w-18 h-18 p-4 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-4xl shrink-0">
               <i class="fa-solid fa-magnifying-glass"></i>
             </div>
             <div>
-              <h3 class="text-3xl font-black text-slate-900 mb-3">沉浸式自然生態教室</h3>
+              <h3 class="text-3xl font-black text-slate-900 mb-2">沉浸式自然生態教室</h3>
               <p class="text-xl text-slate-700 leading-relaxed mb-4">
                 打破教室圍牆，學生透過長期生態觀察紀錄、蝴蝶標放與微距攝影，從做中學培養尊重生命與環境倫理的永續素養。
               </p>
               <div class="flex gap-3">
-                <span class="px-4 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-base">生活觀察家</span>
-                <span class="px-4 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-base">校園生態地圖</span>
+                <span class="px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 font-bold text-base">生活觀察家</span>
+                <span class="px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 font-bold text-base">校園生態地圖</span>
               </div>
             </div>
           </div>
 
           <!-- 宮格 4：外師協同雙語跨域課程 -->
-          <div class="glass-light rounded-3xl p-8 border-l-[10px] border-sky-600 flex items-start gap-6">
-            <div class="w-20 h-20 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-4xl shrink-0">
+          <div data-stagger style="--stagger-i: 4; --spot-color: rgba(2, 132, 199, 0.16);" class="interactive-card glass-light rounded-3xl p-7 border-l-[10px] border-sky-600 flex items-start gap-6">
+            <div class="w-18 h-18 p-4 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-4xl shrink-0">
               <i class="fa-solid fa-comments"></i>
             </div>
             <div>
-              <h3 class="text-3xl font-black text-slate-900 mb-3">外師授課・雙語生態跨域</h3>
+              <h3 class="text-3xl font-black text-slate-900 mb-2">外師授課・雙語生態跨域</h3>
               <p class="text-xl text-slate-700 leading-relaxed mb-4">
                 結合校訂課程，由外籍教師（如 <strong>Teacher Jerson</strong>）與中師協同教學，帶領學生以英語探索蝴蝶生態與永續議題，實現雙語生活化。
               </p>
               <div class="flex gap-3">
-                <span class="px-4 py-1 rounded-full bg-sky-100 text-sky-800 font-bold text-base">CLIL 雙語教學</span>
-                <span class="px-4 py-1 rounded-full bg-sky-100 text-sky-800 font-bold text-base">在地文化國際表達</span>
+                <span class="px-4 py-1.5 rounded-full bg-sky-100 text-sky-800 font-bold text-base">CLIL 雙語教學</span>
+                <span class="px-4 py-1.5 rounded-full bg-sky-100 text-sky-800 font-bold text-base">在地文化國際表達</span>
               </div>
             </div>
           </div>
         </div>
 
+        <!-- 互動校園植物小百科提示條 -->
+        <div data-stagger style="--stagger-i: 5;" class="bg-slate-900 text-white rounded-2xl px-8 py-4 flex items-center justify-between gap-6 z-10 shadow-lg border border-emerald-400/30">
+          <div class="flex items-center gap-4 text-xl">
+            <span class="px-4 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-lg shrink-0 flex items-center gap-2">
+              <i class="fa-solid fa-leaf"></i>
+              <span id="eco-guide-name">高士佛澤蘭</span>
+            </span>
+            <span id="eco-guide-text" class="text-slate-100 font-medium">
+              【蜜源明星】高士佛澤蘭花朵富含斑蝶所需的生物鹼與花蜜，盛開時常吸引數十隻紫斑蝶與青斑蝶齊聚飛舞！
+            </span>
+          </div>
+          <span class="text-emerald-300 text-base font-bold shrink-0"><i class="fa-solid fa-hand-pointer mr-1"></i>點上方植物標籤切換小百科</span>
+        </div>
+
         <!-- 頁尾 -->
-        <div class="flex justify-between items-center text-slate-500 text-lg font-medium">
+        <div class="flex justify-between items-center text-slate-500 text-lg font-medium z-10">
           <span>嘉義市東區蘭潭國民小學 • 蝴蝶生態復育與雙語跨域</span>
           <span>Eco-Campus & Bilingual Education</span>
         </div>
       </section>
 
       <!-- =========================================================
-           第 7 頁：特色品牌 III：5G XR 數位共學與 AI 智慧教育
+           第 7 頁：特色品牌 III：5G XR 數位共學與 AI 智慧教育（互動場景模擬器）
       ========================================================= -->
-      <section class="slide bg-starfield" data-title="特色品牌 III：5G XR 數位共學與 AI 智慧教育"
+      <section class="slide bg-starfield" data-theme="dark" data-title="特色品牌 III：5G XR 數位共學與 AI 智慧教育"
         data-notes="在數位浪潮下，蘭潭國小更肩負起『嘉義市 5G XR 數位共學中心』的重任！我們將虛擬實境（VR）、擴增實境（AR）與高速 5G 網路帶進課堂，讓過去抽象的天文星系構造或微觀蝴蝶變態，都能透過沉浸式頭顯立體呈現在孩子眼前，並能與偏鄉或跨校夥伴即時連線共學。同時，我們積極推動生成式 AI 融入教學探究與校務數位轉型，讓老師減輕行政負擔、更專注於教學設計，也讓孩子學會善用 AI 成為主動思考的未來創造者。">
         <!-- 頁首 -->
-        <div class="flex items-center justify-between border-b border-white/15 pb-5">
+        <div data-stagger style="--stagger-i: 0;" class="flex items-center justify-between border-b border-white/15 pb-5 z-10">
           <div>
             <span class="text-cyan-400 font-bold tracking-widest text-xl uppercase">03-3 • SIGNATURE BRAND: 5G XR & AI SMART EDUCATION</span>
             <h2 class="text-5xl font-black text-white mt-1">特色品牌 III：5G XR 數位共學與 AI 智慧教育</h2>
@@ -1102,32 +1567,36 @@
           <span class="px-5 py-2 rounded-full glass-dark text-cyan-300 font-bold text-xl">07 / 10</span>
         </div>
 
-        <!-- 雙欄科技亮點呈現 -->
-        <div class="grid grid-cols-2 gap-10 my-auto">
+        <!-- 雙欄互動科技亮點 -->
+        <div class="grid grid-cols-2 gap-10 my-auto z-10">
           <!-- 左欄：嘉義市 5G XR 數位共學中心 -->
-          <div class="glass-dark rounded-3xl p-9 border border-cyan-400/35 flex flex-col justify-between">
+          <div data-stagger style="--stagger-i: 1;" class="glass-dark rounded-3xl p-8 border border-cyan-400/35 flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between mb-6">
-                <div class="w-18 h-18 p-4 rounded-2xl bg-cyan-500/20 text-cyan-300 text-4xl">
+              <div class="flex items-center justify-between mb-5">
+                <div class="p-4 rounded-2xl bg-cyan-500/20 text-cyan-300 text-4xl">
                   <i class="fa-solid fa-vr-cardboard"></i>
                 </div>
                 <span class="px-4 py-1.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold text-lg">市級核心基地</span>
               </div>
 
-              <h3 class="text-4xl font-black text-white mb-4">嘉義市 5G XR 數位共學中心</h3>
-              <p class="text-xl text-slate-300 leading-relaxed mb-7">
+              <h3 class="text-4xl font-black text-white mb-3">嘉義市 5G XR 數位共學中心</h3>
+              <p class="text-xl text-slate-300 leading-relaxed mb-6">
                 建置高規格 5G 低延遲環境與 XR 沉浸式互動教室，打破時間與空間藩籬，實現跨校同步共學與虛實整合探究。
               </p>
 
               <div class="space-y-4">
-                <div class="bg-slate-900/80 rounded-2xl p-5 flex items-center gap-4 border border-white/10">
+                <div class="tech-pill active-tech bg-slate-900/80 rounded-2xl p-5 flex items-center gap-4 border border-white/10"
+                  data-tag="XR 沉浸實景"
+                  data-scenario="學生戴上 XR 頭顯即可「走進」太陽系行星軌道與蝴蝶微觀鱗片結構，透過立體手勢拆解與互動觀察，深化科學概念理解。">
                   <i class="fa-solid fa-cubes text-3xl text-cyan-400"></i>
                   <div>
                     <h4 class="text-2xl font-bold text-white">抽象知識立體視覺化</h4>
                     <p class="text-lg text-slate-300">結合天文星體運行與生態微觀結構，打造身歷其境學習體驗</p>
                   </div>
                 </div>
-                <div class="bg-slate-900/80 rounded-2xl p-5 flex items-center gap-4 border border-white/10">
+                <div class="tech-pill bg-slate-900/80 rounded-2xl p-5 flex items-center gap-4 border border-white/10"
+                  data-tag="5G 跨校直播共學"
+                  data-scenario="善用 5G 高頻寬低延遲特性，由蘭潭主播教室串聯嘉義市夥伴學校同步共學，讓多元特色課程與優質師資零距離共享。">
                   <i class="fa-solid fa-network-wired text-3xl text-emerald-400"></i>
                   <div>
                     <h4 class="text-2xl font-bold text-white">跨校共學與資源共享</h4>
@@ -1139,29 +1608,33 @@
           </div>
 
           <!-- 右欄：生成式 AI 融入課堂與校務轉型 -->
-          <div class="glass-dark rounded-3xl p-9 border border-amber-400/35 flex flex-col justify-between">
+          <div data-stagger style="--stagger-i: 2;" class="glass-dark rounded-3xl p-8 border border-amber-400/35 flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between mb-6">
-                <div class="w-18 h-18 p-4 rounded-2xl bg-amber-500/20 text-amber-300 text-4xl">
+              <div class="flex items-center justify-between mb-5">
+                <div class="p-4 rounded-2xl bg-amber-500/20 text-amber-300 text-4xl">
                   <i class="fa-solid fa-brain"></i>
                 </div>
                 <span class="px-4 py-1.5 rounded-full bg-amber-500/20 text-amber-300 font-bold text-lg">智慧校園轉型</span>
               </div>
 
-              <h3 class="text-4xl font-black text-white mb-4">生成式 AI 課堂探究與數位轉型</h3>
-              <p class="text-xl text-slate-300 leading-relaxed mb-7">
+              <h3 class="text-4xl font-black text-white mb-3">生成式 AI 課堂探究與數位轉型</h3>
+              <p class="text-xl text-slate-300 leading-relaxed mb-6">
                 將 AI 科技轉化為師生最得力的智慧學伴，從課堂專題探究到校務行政精準治理，全面提升教育效能。
               </p>
 
               <div class="space-y-4">
-                <div class="bg-slate-900/80 rounded-2xl p-5 flex items-center gap-4 border border-white/10">
+                <div class="tech-pill bg-slate-900/80 rounded-2xl p-5 flex items-center gap-4 border border-white/10"
+                  data-tag="AI 智慧學伴"
+                  data-scenario="引導學生運用生成式 AI 進行雙語口說練習、生態探究資料整理與視覺故事創作，同時扎根 AI 素養與批判性思考。">
                   <i class="fa-solid fa-wand-magic-sparkles text-3xl text-amber-400"></i>
                   <div>
                     <h4 class="text-2xl font-bold text-white">AI 賦能專題探究與創造</h4>
                     <p class="text-lg text-slate-300">引導學生善用 AI 進行資料統整、雙語對話練習與數位創作</p>
                   </div>
                 </div>
-                <div class="bg-slate-900/80 rounded-2xl p-5 flex items-center gap-4 border border-white/10">
+                <div class="tech-pill bg-slate-900/80 rounded-2xl p-5 flex items-center gap-4 border border-white/10"
+                  data-tag="校務數位減負"
+                  data-scenario="導入 AI 協助課程檔案彙整、雙語翻譯、會議摘要與校務數據分析，釋放教師寶貴心力，回歸以人為本的教育陪伴。">
                   <i class="fa-solid fa-gauge-high text-3xl text-sky-400"></i>
                   <div>
                     <h4 class="text-2xl font-bold text-white">校務行政減負與精準決策</h4>
@@ -1173,20 +1646,33 @@
           </div>
         </div>
 
+        <!-- 底部互動場景展示條 -->
+        <div data-stagger style="--stagger-i: 3;" class="glass-dark rounded-2xl px-8 py-4 border border-cyan-400/40 flex items-center justify-between gap-6 z-10">
+          <div class="flex items-center gap-4 text-xl">
+            <span id="tech-scenario-tag" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-amber-300 text-slate-950 font-black text-lg shrink-0">
+              XR 沉浸實景
+            </span>
+            <span id="tech-scenario-text" class="text-slate-100 font-medium">
+              學生戴上 XR 頭顯即可「走進」太陽系行星軌道與蝴蝶微觀鱗片結構，透過立體手勢拆解與互動觀察，深化科學概念理解。
+            </span>
+          </div>
+          <span class="text-cyan-300 text-base font-bold shrink-0"><i class="fa-solid fa-hand-pointer mr-1"></i>點選上方項目切換場景</span>
+        </div>
+
         <!-- 頁尾 -->
-        <div class="flex justify-between items-center text-slate-400 text-lg">
+        <div class="flex justify-between items-center text-slate-400 text-lg z-10">
           <span>嘉義市東區蘭潭國民小學 • 5G XR 與 AI 智慧教育</span>
           <span>Chiayi City 5G XR Co-Learning Center</span>
         </div>
       </section>
 
       <!-- =========================================================
-           第 8 頁：永續建築標竿：蘭星樓
+           第 8 頁：永續建築標竿：蘭星樓（互動微氣候情境切換）
       ========================================================= -->
-      <section class="slide bg-light-clean" data-title="永續建築標竿：蘭星樓"
+      <section class="slide bg-light-clean" data-theme="light" data-title="永續建築標竿：蘭星樓"
         data-notes="優質的課程需要優質的空間來承載。我們蘭潭國小附設幼兒園新建的『蘭星樓』，不僅是一棟校舍，更是一座會說故事的立體教科書！蘭星樓以優異的永續設計，榮獲了『2026 台灣建築永續獎』的殊榮。建築設計巧妙引入嘉義的自然微風與柔和採光，大幅降低空調與照明能耗；同時在外觀與空間語彙中融入『蘭潭星象』與『蝴蝶生態』美學，讓幼兒一走進校園，就能在安全、健康、充滿美感與自然氣息的環境中快樂探索。">
         <!-- 頁首 -->
-        <div class="flex items-center justify-between border-b-2 border-slate-200 pb-5">
+        <div data-stagger style="--stagger-i: 0;" class="flex items-center justify-between border-b-2 border-slate-200 pb-5 z-10">
           <div>
             <span class="text-emerald-600 font-black tracking-widest text-xl uppercase">04 • SUSTAINABLE CAMPUS ARCHITECTURE</span>
             <h2 class="text-5xl font-black text-slate-900 mt-1">永續建築標竿：附設幼兒園「蘭星樓」</h2>
@@ -1194,32 +1680,56 @@
           <span class="px-5 py-2 rounded-full bg-slate-900 text-white font-bold text-xl">08 / 10</span>
         </div>
 
-        <!-- 主體內容：上方榮耀橫幅 + 下方三大建築亮點 -->
-        <div class="my-auto flex flex-col gap-8">
-          <!-- 榮耀主視覺橫幅 -->
-          <div class="rounded-3xl bg-gradient-to-r from-[#071326] via-[#0d2b45] to-[#064e3b] p-9 text-white flex items-center justify-between shadow-xl">
-            <div class="max-w-4xl">
-              <div class="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-300 font-bold text-xl mb-4">
-                <i class="fa-solid fa-award"></i>
-                <span>2026 台灣建築永續獎（Taiwan Architecture Sustainability Award）</span>
+        <!-- 主體內容 -->
+        <div class="my-auto flex flex-col gap-7 z-10">
+          <!-- 互動情境橫幅 -->
+          <div id="lanxing-hero" data-stagger style="--stagger-i: 1;"
+            class="rounded-3xl bg-gradient-to-r from-[#071326] via-[#0d2b45] to-[#064e3b] p-8 text-white flex items-center justify-between shadow-xl transition-all duration-700 relative overflow-hidden">
+            <!-- 動態微風/日光裝飾線 -->
+            <div class="breeze-wave absolute inset-y-0 right-60 w-80 bg-gradient-to-r from-transparent via-emerald-300/15 to-transparent pointer-events-none"></div>
+
+            <div class="max-w-4xl relative z-10">
+              <div class="flex flex-wrap items-center gap-3 mb-4">
+                <div class="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-300 font-bold text-lg">
+                  <i class="fa-solid fa-award"></i>
+                  <span>2026 台灣建築永續獎</span>
+                </div>
+                <!-- 三種環境模式切換按鈕 -->
+                <div class="inline-flex items-center gap-1.5 bg-white/10 p-1 rounded-full border border-white/15">
+                  <button class="arch-mode-btn px-4 py-1 rounded-full bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer transition"
+                    data-mode="breeze">
+                    <i class="fa-solid fa-wind mr-1"></i>微風通風
+                  </button>
+                  <button class="arch-mode-btn px-4 py-1 rounded-full text-slate-200 hover:text-white font-bold text-sm cursor-pointer transition"
+                    data-mode="sunlight">
+                    <i class="fa-solid fa-sun mr-1"></i>自然採光
+                  </button>
+                  <button class="arch-mode-btn px-4 py-1 rounded-full text-slate-200 hover:text-white font-bold text-sm cursor-pointer transition"
+                    data-mode="starlight">
+                    <i class="fa-solid fa-star mr-1"></i>星象美學
+                  </button>
+                </div>
               </div>
-              <h3 class="text-4xl font-black leading-snug">
+
+              <h3 id="lanxing-title" class="text-4xl font-black leading-snug">
                 會呼吸的永續綠建築——讓空間本身成為孩子的第三位老師
               </h3>
-              <p class="text-xl text-slate-200 mt-3 leading-relaxed">
+              <p id="lanxing-desc" class="text-xl text-slate-200 mt-3 leading-relaxed">
                 融合生態微氣候設計、低碳環保建材與蘭潭星象文化意象，打造兼顧安全、美學與節能減碳的幼兒園新地標。
               </p>
             </div>
-            <div class="w-44 h-44 rounded-3xl bg-white/10 border border-white/20 flex flex-col items-center justify-center text-center p-4 shrink-0">
-              <i class="fa-solid fa-building-circle-check text-6xl text-emerald-300 mb-2"></i>
+
+            <div class="w-44 h-44 rounded-3xl bg-white/10 border border-white/25 flex flex-col items-center justify-center text-center p-4 shrink-0 relative z-10 backdrop-blur-md">
+              <i id="lanxing-badge-icon" class="fa-solid fa-building-circle-check text-6xl text-emerald-300 mb-2 transition-all"></i>
               <span class="text-2xl font-black text-amber-300">蘭星樓</span>
-              <span class="text-sm text-slate-300">永續綠建築典範</span>
+              <span id="lanxing-badge-sub" class="text-sm text-slate-200">生態微氣候模式</span>
             </div>
           </div>
 
-          <!-- 三大建築亮點卡 -->
+          <!-- 三大建築亮點互動卡 -->
           <div class="grid grid-cols-3 gap-8">
-            <div class="glass-light rounded-3xl p-8 border-t-8 border-emerald-500">
+            <div data-stagger style="--stagger-i: 2;" onclick="window.slideApp.setArchMode('breeze')"
+              class="interactive-card glass-light rounded-3xl p-8 border-t-8 border-emerald-500 cursor-pointer">
               <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mb-5">
                 <i class="fa-solid fa-wind"></i>
               </div>
@@ -1229,7 +1739,8 @@
               </p>
             </div>
 
-            <div class="glass-light rounded-3xl p-8 border-t-8 border-amber-500">
+            <div data-stagger style="--stagger-i: 3;" onclick="window.slideApp.setArchMode('starlight')"
+              class="interactive-card glass-light rounded-3xl p-8 border-t-8 border-amber-500 cursor-pointer">
               <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mb-5">
                 <i class="fa-solid fa-star"></i>
               </div>
@@ -1239,7 +1750,8 @@
               </p>
             </div>
 
-            <div class="glass-light rounded-3xl p-8 border-t-8 border-sky-600">
+            <div data-stagger style="--stagger-i: 4;" onclick="window.slideApp.setArchMode('sunlight')"
+              class="interactive-card glass-light rounded-3xl p-8 border-t-8 border-sky-600 cursor-pointer">
               <div class="w-16 h-16 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-3xl mb-5">
                 <i class="fa-solid fa-child-reaching"></i>
               </div>
@@ -1252,19 +1764,19 @@
         </div>
 
         <!-- 頁尾 -->
-        <div class="flex justify-between items-center text-slate-500 text-lg font-medium">
+        <div class="flex justify-between items-center text-slate-500 text-lg font-medium z-10">
           <span>嘉義市東區蘭潭國民小學 • 永續校園建築</span>
           <span>Lanxing Building • 2026 Taiwan Architecture Sustainability Award</span>
         </div>
       </section>
 
       <!-- =========================================================
-           第 9 頁：國際教育與全人體育
+           第 9 頁：國際教育與全人體育（互動跨國航線面板）
       ========================================================= -->
-      <section class="slide bg-starfield" data-title="國際教育與全人體育"
+      <section class="slide bg-starfield" data-theme="dark" data-title="國際教育與全人體育"
         data-notes="我們期許蘭潭的孩子不僅愛家鄉，更能自信地與世界交朋友！在國際教育方面，我們與日本大阪光明台北小學校、守口市四葉小學、熊本玉名町小学校，以及菲律賓 Mother Lourdes Learning School 建立了深厚的姊妹校與跨國交流情誼，透過實體互訪、文化體驗與線上共學，拓展孩子的國際視野。而在全人體育方面，我們善用緊鄰蘭潭風景區的地理優勢，每年舉辦深具特色的『環繞蘭潭競跑賽』，並積極發展游泳隊、田徑隊與羽球隊，培養孩子健康的體魄與永不放棄的運動家精神！">
         <!-- 頁首 -->
-        <div class="flex items-center justify-between border-b border-white/15 pb-5">
+        <div data-stagger style="--stagger-i: 0;" class="flex items-center justify-between border-b border-white/15 pb-5 z-10">
           <div>
             <span class="text-amber-400 font-bold tracking-widest text-xl uppercase">05 • GLOBAL EXCHANGE & HOLISTIC SPORTS</span>
             <h2 class="text-5xl font-black text-white mt-1">國際教育交流與全人體育發展</h2>
@@ -1273,38 +1785,46 @@
         </div>
 
         <!-- 雙欄互動呈現 -->
-        <div class="grid grid-cols-2 gap-10 my-auto">
+        <div class="grid grid-cols-2 gap-10 my-auto z-10">
           <!-- 左欄：跨國姊妹校深度交流 -->
-          <div class="glass-dark rounded-3xl p-9 border-t-4 border-sky-400 flex flex-col justify-between">
+          <div data-stagger style="--stagger-i: 1;" class="glass-dark rounded-3xl p-8 border-t-4 border-sky-400 flex flex-col justify-between">
             <div>
-              <div class="flex items-center gap-4 mb-6">
-                <div class="w-16 h-16 rounded-2xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-3xl">
-                  <i class="fa-solid fa-plane-departure"></i>
-                </div>
-                <div>
-                  <h3 class="text-3xl font-black text-white">台日菲跨國深度交流</h3>
-                  <p class="text-sky-300 text-lg font-bold">拓展國際視野・深化文化理解</p>
+              <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-4">
+                  <div class="w-15 h-15 p-3.5 rounded-2xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-3xl">
+                    <i class="fa-solid fa-plane-departure"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-3xl font-black text-white">台日菲跨國深度交流</h3>
+                    <p class="text-sky-300 text-lg font-bold">點擊任一夥伴校查看交流亮點</p>
+                  </div>
                 </div>
               </div>
 
               <div class="space-y-4">
                 <!-- 日本交流校 -->
                 <div class="bg-slate-900/85 border border-sky-400/25 rounded-2xl p-5">
-                  <div class="flex items-center gap-3 text-amber-300 font-black text-xl mb-3">
+                  <div class="flex items-center gap-3 text-amber-300 font-black text-xl mb-2">
                     <i class="fa-solid fa-torii-gate"></i>
                     <span>日本友好交流學校（Japan）</span>
                   </div>
-                  <ul class="space-y-2.5 text-xl text-slate-200 pl-2">
-                    <li class="flex items-center gap-3">
-                      <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                  <ul class="space-y-1.5 text-xl text-slate-200">
+                    <li class="sister-item active-sister flex items-center gap-3"
+                      data-route="臺灣嘉義 ✈ 日本大阪堺市"
+                      data-note="與大阪堺市立光明台北小學校展開入班共學、營養午餐與傳統文化交流，建立深厚台日學童友誼。">
+                      <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
                       <span>大阪堺市立<strong>光明台北小學校</strong></span>
                     </li>
-                    <li class="flex items-center gap-3">
-                      <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                    <li class="sister-item flex items-center gap-3"
+                      data-route="臺灣嘉義 ✈ 日本大阪守口市"
+                      data-note="與守口市四葉小學（よつば小学校）進行跨國校際交流與課程觀摩，拓展彼此多元文化視野。">
+                      <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
                       <span>大阪<strong>守口市四葉小學</strong>（よつば小学校）</span>
                     </li>
-                    <li class="flex items-center gap-3">
-                      <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                    <li class="sister-item flex items-center gap-3"
+                      data-route="臺灣嘉義 ✈ 日本熊本玉名"
+                      data-note="與熊本玉名町小学校締結交流情誼，分享在地生態、天文特色與校園生活故事。">
+                      <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
                       <span>熊本<strong>玉名町小学校</strong></span>
                     </li>
                   </ul>
@@ -1316,24 +1836,33 @@
                     <i class="fa-solid fa-earth-asia"></i>
                     <span>菲律賓國際交流夥伴（Philippines）</span>
                   </div>
-                  <p class="text-xl text-slate-200 pl-2 flex items-center gap-3">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  <div class="sister-item text-xl text-slate-200 flex items-center gap-3"
+                    data-route="臺灣嘉義 ✈ 菲律賓"
+                    data-note="與菲律賓 Mother Lourdes Learning School 透過英語互動共學與文化交流，讓孩子在真實語境中自信表達！">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
                     <span><strong>Mother Lourdes Learning School</strong></span>
-                  </p>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <p class="text-slate-300 text-lg mt-5 pt-4 border-t border-white/10">
-              <i class="fa-solid fa-handshake text-sky-400 mr-2"></i>透過實體互訪、入班共學與線上文化交流，讓蘭潭走向世界。
-            </p>
+            <!-- 動態航線展示條 -->
+            <div class="mt-4 pt-4 border-t border-white/15 bg-slate-950/60 rounded-xl p-4">
+              <div class="flex items-center gap-2 text-amber-300 font-black text-lg mb-1">
+                <i class="fa-solid fa-route"></i>
+                <span id="sister-route">臺灣嘉義 ✈ 日本大阪堺市</span>
+              </div>
+              <p id="sister-note" class="text-slate-200 text-base leading-relaxed">
+                與大阪堺市立光明台北小學校展開入班共學、營養午餐與傳統文化交流，建立深厚台日學童友誼。
+              </p>
+            </div>
           </div>
 
           <!-- 右欄：全人體育與健康促進 -->
-          <div class="glass-dark rounded-3xl p-9 border-t-4 border-emerald-400 flex flex-col justify-between">
+          <div data-stagger style="--stagger-i: 2;" class="glass-dark rounded-3xl p-8 border-t-4 border-emerald-400 flex flex-col justify-between">
             <div>
-              <div class="flex items-center gap-4 mb-6">
-                <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-3xl">
+              <div class="flex items-center gap-4 mb-5">
+                <div class="w-15 h-15 p-3.5 rounded-2xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-3xl">
                   <i class="fa-solid fa-medal"></i>
                 </div>
                 <div>
@@ -1343,7 +1872,7 @@
               </div>
 
               <!-- 特色賽事亮點 -->
-              <div class="bg-gradient-to-r from-emerald-500/25 to-amber-500/20 border border-emerald-400/40 rounded-2xl p-6 mb-5">
+              <div class="interactive-card bg-gradient-to-r from-emerald-500/25 to-amber-500/20 border border-emerald-400/40 rounded-2xl p-6 mb-5">
                 <div class="flex items-center gap-3 text-amber-300 font-black text-2xl mb-2">
                   <i class="fa-solid fa-person-running"></i>
                   <span>環繞蘭潭競跑賽</span>
@@ -1355,102 +1884,117 @@
 
               <!-- 三大競技代表隊 -->
               <div class="grid grid-cols-3 gap-4">
-                <div class="bg-slate-900/85 border border-white/15 rounded-2xl p-5 text-center">
-                  <i class="fa-solid fa-person-swimming text-4xl text-sky-400 mb-3"></i>
+                <div class="interactive-card bg-slate-900/85 border border-white/15 rounded-2xl p-5 text-center group">
+                  <i class="fa-solid fa-person-swimming text-4xl text-sky-400 mb-3 group-hover:scale-115 transition"></i>
                   <h4 class="text-2xl font-black text-white">游泳隊</h4>
                   <p class="text-slate-300 text-base mt-2">培養水域安全自救與競技泳技實力</p>
                 </div>
-                <div class="bg-slate-900/85 border border-white/15 rounded-2xl p-5 text-center">
-                  <i class="fa-solid fa-stopwatch text-4xl text-amber-400 mb-3"></i>
+                <div class="interactive-card bg-slate-900/85 border border-white/15 rounded-2xl p-5 text-center group">
+                  <i class="fa-solid fa-stopwatch text-4xl text-amber-400 mb-3 group-hover:scale-115 transition"></i>
                   <h4 class="text-2xl font-black text-white">田徑隊</h4>
                   <p class="text-slate-300 text-base mt-2">挑戰速度與耐力，屢創佳績為校爭光</p>
                 </div>
-                <div class="bg-slate-900/85 border border-white/15 rounded-2xl p-5 text-center">
-                  <i class="fa-solid fa-feather-pointed text-4xl text-emerald-400 mb-3"></i>
+                <div class="interactive-card bg-slate-900/85 border border-white/15 rounded-2xl p-5 text-center group">
+                  <i class="fa-solid fa-feather-pointed text-4xl text-emerald-400 mb-3 group-hover:scale-115 transition"></i>
                   <h4 class="text-2xl font-black text-white">羽球隊</h4>
                   <p class="text-slate-300 text-base mt-2">訓練敏捷反應與雙打團隊默契</p>
                 </div>
               </div>
             </div>
 
-            <p class="text-slate-300 text-lg mt-5 pt-4 border-t border-white/10">
+            <p class="text-slate-300 text-lg mt-4 pt-4 border-t border-white/10">
               <i class="fa-solid fa-heart-circle-check text-emerald-400 mr-2"></i>普及化運動與競技培訓並重，打造活力健康的校園文化。
             </p>
           </div>
         </div>
 
         <!-- 頁尾 -->
-        <div class="flex justify-between items-center text-slate-400 text-lg">
+        <div class="flex justify-between items-center text-slate-400 text-lg z-10">
           <span>嘉義市東區蘭潭國民小學 • 國際教育與全人體育</span>
           <span>Global Vision & Healthy Lifestyle</span>
         </div>
       </section>
 
       <!-- =========================================================
-           第 10 頁：總結與 Q&A
+           第 10 頁：總結與 Q&A（互動回顧入口與星空慶祝）
       ========================================================= -->
-      <section class="slide bg-starfield" data-title="總結與 Q&A：從蘭潭出發"
+      <section class="slide bg-starfield" data-theme="dark" data-title="總結與 Q&A：從蘭潭出發"
         data-notes="各位貴賓、各位教育夥伴，今天非常感謝大家聆聽蘭潭國小的分享。從天文小行星的探索、蝴蝶生態的守護、5G XR 與 AI 的科技創新，到蘭星樓永續建築與台日菲國際交流，蘭潭國小的每一步，都凝聚著全體親師生對教育的熱情與堅持。我們的初心始終如一——『從蘭潭出發，讓每個孩子閃耀獨特光芒』！誠摯邀請大家隨時蒞臨嘉義市蘭潭國小指導與交流，也歡迎大家提出寶貴建議與交流提問，謝謝大家！">
         <!-- 光暈背景 -->
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] rounded-full bg-amber-400/10 blur-3xl pointer-events-none"></div>
+        <div class="parallax-orb absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] rounded-full bg-amber-400/12 blur-3xl pointer-events-none"></div>
 
         <!-- 頂部標籤 -->
-        <div class="flex items-center justify-between z-10">
+        <div data-stagger style="--stagger-i: 0;" class="flex items-center justify-between z-10">
           <span class="px-5 py-2 rounded-full glass-dark text-amber-300 font-bold text-xl">
             <i class="fa-solid fa-sparkles mr-2"></i>CONCLUSION & Q&A
           </span>
-          <span class="px-5 py-2 rounded-full glass-dark text-white font-bold text-xl">10 / 10</span>
+          <div class="flex items-center gap-3">
+            <button id="btn-finale-spark" class="px-5 py-2 rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-black text-lg flex items-center gap-2 hover:scale-105 transition cursor-pointer shadow-lg">
+              <i class="fa-solid fa-wand-sparkles"></i>
+              <span>點亮蘭潭星空</span>
+            </button>
+            <button id="btn-copy-link" class="px-5 py-2 rounded-full glass-dark hover:bg-white/15 text-sky-300 font-bold text-lg flex items-center gap-2 transition cursor-pointer">
+              <i class="fa-solid fa-link"></i>
+              <span>複製簡報網址</span>
+            </button>
+            <span class="px-5 py-2 rounded-full glass-dark text-white font-bold text-xl">10 / 10</span>
+          </div>
         </div>
 
         <!-- 中央核心結語 -->
         <div class="my-auto text-center max-w-6xl mx-auto z-10">
-          <div class="w-28 h-28 rounded-3xl bg-gradient-to-br from-amber-400 via-emerald-400 to-sky-500 p-1 mx-auto mb-8 shadow-2xl">
+          <div data-stagger style="--stagger-i: 1;" onclick="window.slideApp.celebrate('gold')"
+            class="w-28 h-28 rounded-3xl bg-gradient-to-br from-amber-400 via-emerald-400 to-sky-500 p-1 mx-auto mb-7 shadow-2xl cursor-pointer hover:scale-110 hover:rotate-6 transition">
             <div class="w-full h-full rounded-2xl bg-[#071326] flex items-center justify-center">
               <i class="fa-solid fa-star text-5xl text-amber-300"></i>
             </div>
           </div>
 
-          <h2 class="text-[76px] font-black text-white leading-tight tracking-tight">
+          <h2 data-stagger style="--stagger-i: 2;" class="font-serif-display text-[76px] font-black text-white leading-tight tracking-tight">
             從蘭潭出發，<br>
             <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-emerald-300 to-sky-300">
               讓每個孩子閃耀獨特光芒
             </span>
           </h2>
 
-          <p class="text-3xl text-slate-300 mt-8 font-medium leading-relaxed">
+          <p data-stagger style="--stagger-i: 3;" class="text-3xl text-slate-300 mt-6 font-medium leading-relaxed">
             星耀蘭天 • 蝶舞永續 • 科技賦能 • 接軌國際
           </p>
 
-          <!-- 四大核心印記 -->
-          <div class="grid grid-cols-4 gap-6 mt-12">
-            <div class="glass-dark rounded-2xl py-5 px-6">
+          <!-- 四大核心印記（Q&A 可點擊快速跳回說明） -->
+          <div data-stagger style="--stagger-i: 4;" class="grid grid-cols-4 gap-6 mt-10">
+            <button onclick="window.slideApp.goTo(2)" class="interactive-card glass-dark rounded-2xl py-5 px-6 text-center cursor-pointer" title="Q&A 快速跳轉回：願景與七大圖像">
               <p class="text-amber-300 font-black text-2xl">唯愛與榜樣</p>
               <p class="text-slate-300 text-lg mt-1">全人領航者七大圖像</p>
-            </div>
-            <div class="glass-dark rounded-2xl py-5 px-6">
+            </button>
+            <button onclick="window.slideApp.goTo(3)" class="interactive-card glass-dark rounded-2xl py-5 px-6 text-center cursor-pointer" title="Q&A 快速跳轉回：教學卓越雙獎">
               <p class="text-rose-300 font-black text-2xl">教學卓越雙獎</p>
               <p class="text-slate-300 text-lg mt-1">112 銀質 × 115 金質</p>
-            </div>
-            <div class="glass-dark rounded-2xl py-5 px-6">
+            </button>
+            <button onclick="window.slideApp.goTo(4)" class="interactive-card glass-dark rounded-2xl py-5 px-6 text-center cursor-pointer" title="Q&A 快速跳轉回：天文・蝴蝶・XR">
               <p class="text-sky-300 font-black text-2xl">天文・蝴蝶・XR</p>
               <p class="text-slate-300 text-lg mt-1">14 顆小行星與永續生態</p>
-            </div>
-            <div class="glass-dark rounded-2xl py-5 px-6">
+            </button>
+            <button onclick="window.slideApp.goTo(7)" class="interactive-card glass-dark rounded-2xl py-5 px-6 text-center cursor-pointer" title="Q&A 快速跳轉回：蘭星樓與國際交流">
               <p class="text-emerald-300 font-black text-2xl">蘭星樓與國際</p>
               <p class="text-slate-300 text-lg mt-1">建築永續獎與台日菲交流</p>
-            </div>
+            </button>
           </div>
         </div>
 
         <!-- 底部感謝聆聽與聯絡資訊 -->
-        <div class="z-10 border-t border-white/15 pt-7 flex items-center justify-between">
+        <div data-stagger style="--stagger-i: 5;" class="z-10 border-t border-white/15 pt-7 flex items-center justify-between">
           <div>
             <p class="text-4xl font-black text-white">感謝聆聽 • 敬請指教（Q & A）</p>
             <p class="text-xl text-slate-300 mt-1">嘉義市東區蘭潭國民小學（Lantan Elementary School）• 邱榮輝 校長</p>
           </div>
           <div class="text-right text-slate-300 text-xl space-y-1">
             <p><i class="fa-solid fa-location-dot text-amber-400 mr-2"></i>嘉義市東區小雅路 419 號</p>
-            <p><i class="fa-solid fa-globe text-sky-400 mr-2"></i>https://www.ltes.cy.edu.tw</p>
+            <p>
+              <a href="https://www.ltes.cy.edu.tw" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition">
+                <i class="fa-solid fa-globe text-sky-400 mr-2"></i>https://www.ltes.cy.edu.tw
+              </a>
+            </p>
           </div>
         </div>
       </section>
@@ -1465,12 +2009,15 @@
         <i class="fa-solid fa-microphone-lines"></i>
         <span>演講者備忘錄（Speaker Notes）— <span id="notes-slide-title">第 1 頁</span></span>
       </div>
-      <button id="btn-close-notes" class="text-slate-400 hover:text-white text-xl px-2" title="關閉講稿 (S)">
+      <button id="btn-close-notes" class="text-slate-400 hover:text-white text-xl px-2 cursor-pointer" title="關閉講稿 (S)">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
     <div id="speaker-notes-content"></div>
   </div>
+
+  <!-- 底部互動式圓點導覽條 -->
+  <div id="dot-nav" aria-label="投影片頁碼導覽"></div>
 
   <!-- 底部懸浮多功能控制列 -->
   <div id="control-bar">
@@ -1503,10 +2050,10 @@
     <div class="flex items-center gap-1.5 bg-white/5 px-3 py-1 rounded-full border border-white/10">
       <i class="fa-regular fa-clock text-amber-300 text-sm"></i>
       <span id="timer-display" class="font-mono font-bold text-white text-sm w-14 text-center">00:00</span>
-      <button id="btn-timer-toggle" class="text-xs px-2 py-1 rounded bg-emerald-500/80 hover:bg-emerald-500 text-slate-950 font-black" title="開始/暫停計時">
+      <button id="btn-timer-toggle" class="text-xs px-2 py-1 rounded bg-emerald-500/80 hover:bg-emerald-500 text-slate-950 font-black cursor-pointer" title="開始/暫停計時">
         開始
       </button>
-      <button id="btn-timer-reset" class="text-xs px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-slate-200 font-bold" title="重設計時">
+      <button id="btn-timer-reset" class="text-xs px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-slate-200 font-bold cursor-pointer" title="重設計時">
         重設
       </button>
     </div>
@@ -1526,10 +2073,10 @@
     </button>
 
     <div id="pen-tools" class="hidden items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-full">
-      <button class="pen-color-btn w-5 h-5 rounded-full bg-rose-500 ring-2 ring-white" data-color="#f43f5e" title="紅色畫筆"></button>
-      <button class="pen-color-btn w-5 h-5 rounded-full bg-sky-400" data-color="#38bdf8" title="藍色畫筆"></button>
-      <button class="pen-color-btn w-5 h-5 rounded-full bg-amber-300" data-color="#fde047" title="黃色螢光"></button>
-      <button id="btn-pen-clear" class="text-xs text-slate-200 hover:text-white ml-1 font-bold px-1.5" title="清除畫布筆跡">
+      <button class="pen-color-btn w-5 h-5 rounded-full bg-rose-500 ring-2 ring-white cursor-pointer" data-color="#f43f5e" title="紅色畫筆"></button>
+      <button class="pen-color-btn w-5 h-5 rounded-full bg-sky-400 cursor-pointer" data-color="#38bdf8" title="藍色畫筆"></button>
+      <button class="pen-color-btn w-5 h-5 rounded-full bg-amber-300 cursor-pointer" data-color="#fde047" title="黃色螢光"></button>
+      <button id="btn-pen-clear" class="text-xs text-slate-200 hover:text-white ml-1 font-bold px-1.5 cursor-pointer" title="清除畫布筆跡">
         清除
       </button>
     </div>
@@ -1562,7 +2109,7 @@
           <span>投影片全場總覽（點擊任意頁面快速跳轉）</span>
         </h2>
       </div>
-      <button id="btn-close-overview" class="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-lg flex items-center gap-2">
+      <button id="btn-close-overview" class="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-lg flex items-center gap-2 cursor-pointer">
         <i class="fa-solid fa-xmark"></i>
         <span>關閉總覽 (Esc / G)</span>
       </button>
@@ -1587,44 +2134,88 @@
       const overviewModal = document.getElementById('overview-modal');
       const overviewGrid = document.getElementById('overview-grid');
       const controlBar = document.getElementById('control-bar');
+      const dotNav = document.getElementById('dot-nav');
+      const toastBanner = document.getElementById('toast-banner');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastBanner.classList.remove('show'), 2400);
+      }
 
       // 1. 16:9 舞台自適應縮放函式
       function resizeStage() {
         const vw = window.innerWidth;
         const vh = window.innerHeight;
-        const scaleX = vw / 1920;
-        const scaleY = vh / 1080;
-        const scale = Math.min(scaleX, scaleY);
+        const scale = Math.min(vw / 1920, vh / 1080);
         stage.style.transform = `scale(${scale})`;
       }
       window.addEventListener('resize', resizeStage);
       resizeStage();
 
-      // 2. 切換投影片核心邏輯
+      // 建立底部圓點導覽
+      const navDots = [];
+      slides.forEach((s, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'nav-dot';
+        dot.title = `${i + 1}. ${s.dataset.title || ''}`;
+        dot.setAttribute('aria-label', `前往第 ${i + 1} 頁`);
+        dot.addEventListener('click', () => goToSlide(i));
+        dotNav.appendChild(dot);
+        navDots.push(dot);
+      });
+
+      // 2. KPI 數字動畫（進入第 5 頁時觸發）
+      function runKpiCounters(slideEl) {
+        const counters = slideEl.querySelectorAll('.kpi-counter');
+        counters.forEach((el) => {
+          const target = parseInt(el.dataset.target, 10) || 0;
+          const duration = 900;
+          const startTime = performance.now();
+          function step(now) {
+            const p = Math.min((now - startTime) / duration, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = Math.round(eased * target);
+            if (p < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        });
+      }
+
+      // 3. 切換投影片核心邏輯（含方向轉場與重播交錯動畫）
       function goToSlide(index) {
         if (index < 0) index = 0;
         if (index >= totalSlides) index = totalSlides - 1;
+        const direction = index >= currentIndex ? 'next' : 'prev';
         currentIndex = index;
 
         slides.forEach((s, i) => {
+          s.classList.remove('active', 'enter-next', 'enter-prev');
           if (i === currentIndex) {
-            s.classList.add('active');
-          } else {
-            s.classList.remove('active');
+            void s.offsetWidth; // 重新觸發進場動畫
+            s.classList.add('active', direction === 'next' ? 'enter-next' : 'enter-prev');
           }
         });
 
-        // 更新頁碼與進度條
+        // 更新圓點與進度條
+        navDots.forEach((d, i) => d.classList.toggle('active', i === currentIndex));
         slideCounter.textContent = `${currentIndex + 1} / ${totalSlides}`;
-        const progressPercent = ((currentIndex + 1) / totalSlides) * 100;
-        progressFill.style.width = `${progressPercent}%`;
+        progressFill.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
 
         // 更新演講者備忘錄內容
         const currentSlide = slides[currentIndex];
         notesTitle.textContent = `第 ${currentIndex + 1} 頁：${currentSlide.dataset.title || ''}`;
         notesContent.textContent = currentSlide.dataset.notes || '（本頁無額外講稿備忘錄）';
 
-        // 換頁時自動清除畫筆筆跡（保持畫面整潔）
+        // 切換背景粒子模式（深色星空連線 vs 淺色生態柔光粒子）
+        ambientTheme = currentSlide.dataset.theme === 'light' ? 'light' : 'dark';
+
+        // 觸發該頁專屬動態
+        runKpiCounters(currentSlide);
+
+        // 換頁時自動清除畫筆筆跡
         clearCanvas();
       }
 
@@ -1642,7 +2233,374 @@
       document.getElementById('btn-prev-edge').addEventListener('click', prevSlide);
       document.getElementById('btn-next-edge').addEventListener('click', nextSlide);
 
-      // 3. 觸控左右滑動手勢 (Touch Swipe)
+      // 4. 滑鼠互動動態星空連線 & 生態光點粒子背景（Ambient Canvas）
+      const ambientCanvas = document.getElementById('ambient-canvas');
+      const actx = ambientCanvas.getContext('2d');
+      let ambientTheme = 'dark';
+      let mouseStage = { x: -9999, y: -9999, active: false };
+
+      const particles = Array.from({ length: 62 }, () => ({
+        x: Math.random() * 1920,
+        y: Math.random() * 1080,
+        vx: (Math.random() - 0.5) * 0.42,
+        vy: (Math.random() - 0.5) * 0.42,
+        r: Math.random() * 2.2 + 1,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      let shootingStar = null;
+      function maybeSpawnShootingStar() {
+        if (ambientTheme !== 'dark' || shootingStar || Math.random() > 0.008) return;
+        shootingStar = {
+          x: Math.random() * 1300 + 200,
+          y: Math.random() * 300 + 40,
+          vx: 15,
+          vy: 5.5,
+          life: 1
+        };
+      }
+
+      function renderAmbient() {
+        actx.clearRect(0, 0, 1920, 1080);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.phase += 0.025;
+
+          if (p.x < 0) p.x = 1920;
+          if (p.x > 1920) p.x = 0;
+          if (p.y < 0) p.y = 1080;
+          if (p.y > 1080) p.y = 0;
+
+          const twinkle = 0.45 + 0.55 * Math.sin(p.phase);
+
+          if (ambientTheme === 'dark') {
+            actx.beginPath();
+            actx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            actx.fillStyle = `rgba(255, 248, 220, ${0.55 * twinkle})`;
+            actx.fill();
+
+            // 滑鼠星座連線特效
+            if (mouseStage.active) {
+              const dx = p.x - mouseStage.x;
+              const dy = p.y - mouseStage.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist < 210) {
+                actx.beginPath();
+                actx.moveTo(p.x, p.y);
+                actx.lineTo(mouseStage.x, mouseStage.y);
+                actx.strokeStyle = `rgba(245, 183, 59, ${(1 - dist / 210) * 0.42})`;
+                actx.lineWidth = 1.2;
+                actx.stroke();
+              }
+            }
+
+            // 星體之間微弱星網
+            for (let j = i + 1; j < particles.length; j++) {
+              const q = particles[j];
+              const d = Math.hypot(p.x - q.x, p.y - q.y);
+              if (d < 130) {
+                actx.beginPath();
+                actx.moveTo(p.x, p.y);
+                actx.lineTo(q.x, q.y);
+                actx.strokeStyle = `rgba(56, 189, 248, ${(1 - d / 130) * 0.14})`;
+                actx.lineWidth = 0.8;
+                actx.stroke();
+              }
+            }
+          } else {
+            // 淺色生態頁面：柔和漂浮花粉與光斑
+            actx.beginPath();
+            actx.arc(p.x, p.y, p.r * 1.9, 0, Math.PI * 2);
+            actx.fillStyle = i % 2 === 0
+              ? `rgba(16, 185, 129, ${0.14 * twinkle})`
+              : `rgba(245, 183, 59, ${0.16 * twinkle})`;
+            actx.fill();
+          }
+        }
+
+        // 流星繪製
+        maybeSpawnShootingStar();
+        if (shootingStar) {
+          const s = shootingStar;
+          const grad = actx.createLinearGradient(s.x, s.y, s.x - s.vx * 8, s.y - s.vy * 8);
+          grad.addColorStop(0, `rgba(255, 250, 220, ${s.life})`);
+          grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          actx.beginPath();
+          actx.moveTo(s.x, s.y);
+          actx.lineTo(s.x - s.vx * 8, s.y - s.vy * 8);
+          actx.strokeStyle = grad;
+          actx.lineWidth = 2.6;
+          actx.stroke();
+          s.x += s.vx;
+          s.y += s.vy;
+          s.life -= 0.025;
+          if (s.life <= 0) shootingStar = null;
+        }
+
+        requestAnimationFrame(renderAmbient);
+      }
+      requestAnimationFrame(renderAmbient);
+
+      // 追蹤滑鼠於 1920x1080 舞台上的座標與背景光暈視差
+      window.addEventListener('mousemove', (e) => {
+        const rect = stage.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          mouseStage.x = ((e.clientX - rect.left) / rect.width) * 1920;
+          mouseStage.y = ((e.clientY - rect.top) / rect.height) * 1080;
+          mouseStage.active = true;
+
+          // 輕微視差光暈移動
+          const nx = (mouseStage.x / 1920 - 0.5) * 28;
+          const ny = (mouseStage.y / 1080 - 0.5) * 28;
+          const activeSlide = slides[currentIndex];
+          if (activeSlide) {
+            activeSlide.querySelectorAll('.parallax-orb').forEach((orb, idx) => {
+              const dir = idx % 2 === 0 ? 1 : -1;
+              orb.style.transform = `translate3d(${nx * dir}px, ${ny * dir}px, 0)`;
+            });
+          }
+        }
+      });
+
+      window.addEventListener('mouseleave', () => {
+        mouseStage.active = false;
+      });
+
+      // 5. 卡片 3D 傾斜與微光探照燈互動（Interactive Card Tilt + Spotlight）
+      document.querySelectorAll('.interactive-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          if (penActive) return;
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const px = (x / rect.width) * 100;
+          const py = (y / rect.height) * 100;
+          card.style.setProperty('--mx', `${px}%`);
+          card.style.setProperty('--my', `${py}%`);
+
+          const rotY = ((x / rect.width) - 0.5) * 6;
+          const rotX = -((y / rect.height) - 0.5) * 6;
+          card.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      });
+
+      // 6. 慶祝星光彩帶系統（Celebration Canvas）
+      const celebCanvas = document.getElementById('celebration-canvas');
+      const cctx = celebCanvas.getContext('2d');
+      let confettiList = [];
+      let celebRunning = false;
+
+      function triggerCelebration(mode = 'gold') {
+        const palettes = {
+          gold: ['#f5b73b', '#fde047', '#ffffff', '#10b981', '#fb7185'],
+          silver: ['#38bdf8', '#e2e8f0', '#ffffff', '#818cf8', '#f5b73b']
+        };
+        const colors = palettes[mode] || palettes.gold;
+        for (let i = 0; i < 110; i++) {
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
+          const speed = Math.random() * 14 + 8;
+          confettiList.push({
+            x: 960 + (Math.random() - 0.5) * 700,
+            y: 920 + Math.random() * 120,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 4,
+            size: Math.random() * 10 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.25,
+            life: 1
+          });
+        }
+        if (!celebRunning) {
+          celebRunning = true;
+          requestAnimationFrame(renderCelebration);
+        }
+      }
+
+      function renderCelebration() {
+        cctx.clearRect(0, 0, 1920, 1080);
+        confettiList = confettiList.filter((p) => p.life > 0 && p.y < 1160);
+        confettiList.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28; // 重力
+          p.vx *= 0.99;
+          p.rot += p.vrot;
+          p.life -= 0.0085;
+
+          cctx.save();
+          cctx.translate(p.x, p.y);
+          cctx.rotate(p.rot);
+          cctx.globalAlpha = Math.max(0, p.life);
+          cctx.fillStyle = p.color;
+          cctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.6);
+          cctx.restore();
+        });
+
+        if (confettiList.length > 0) {
+          requestAnimationFrame(renderCelebration);
+        } else {
+          celebRunning = false;
+          cctx.clearRect(0, 0, 1920, 1080);
+        }
+      }
+
+      document.getElementById('btn-celebrate-award').addEventListener('click', (e) => {
+        e.stopPropagation();
+        triggerCelebration('gold');
+        showToast('為蘭潭國小教學卓越金・銀雙獎喝采！');
+      });
+
+      document.getElementById('btn-finale-spark').addEventListener('click', () => {
+        triggerCelebration('gold');
+        showToast('星耀蘭天・讓每個孩子閃耀獨特光芒！');
+      });
+
+      document.getElementById('btn-copy-link').addEventListener('click', () => {
+        const url = window.location.href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => {
+            showToast('已複製簡報公開網址！');
+          }).catch(() => showToast('簡報網址：' + url));
+        } else {
+          showToast('簡報網址：' + url);
+        }
+      });
+
+      // 7. Slide 3：七大兒童圖像點擊互動聚焦
+      const profileTiles = document.querySelectorAll('.profile-tile');
+      const spotIcon = document.getElementById('profile-spotlight-icon');
+      const spotTitle = document.getElementById('profile-spotlight-title');
+      const spotDesc = document.getElementById('profile-spotlight-desc');
+
+      profileTiles.forEach((tile) => {
+        tile.addEventListener('click', () => {
+          profileTiles.forEach((t) => t.classList.remove('selected'));
+          tile.classList.add('selected');
+          spotIcon.className = `fa-solid ${tile.dataset.icon} text-4xl text-amber-300 mb-2`;
+          spotTitle.textContent = tile.dataset.name;
+          spotDesc.textContent = tile.dataset.spotlight;
+        });
+      });
+
+      // 8. Slide 5：小行星追蹤目標互動切換
+      const asteroidBtns = document.querySelectorAll('.asteroid-btn');
+      const asteroidReadout = document.getElementById('asteroid-readout');
+      asteroidBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          asteroidBtns.forEach((b) => {
+            b.classList.remove('border-2', 'border-rose-400', 'bg-rose-500/30', 'text-rose-100');
+            b.classList.add('border', 'border-amber-400/60', 'bg-amber-500/20', 'text-amber-200');
+          });
+          btn.classList.remove('border', 'border-amber-400/60', 'bg-amber-500/20', 'text-amber-200');
+          btn.classList.add('border-2', 'border-rose-400', 'bg-rose-500/30', 'text-rose-100');
+          asteroidReadout.textContent = btn.dataset.detail;
+        });
+      });
+
+      // 9. Slide 6：植物生態小百科標籤互動
+      const ecoChips = document.querySelectorAll('.eco-chip');
+      const ecoGuideName = document.getElementById('eco-guide-name');
+      const ecoGuideText = document.getElementById('eco-guide-text');
+      ecoChips.forEach((chip) => {
+        chip.addEventListener('click', (e) => {
+          e.stopPropagation();
+          ecoChips.forEach((c) => c.classList.remove('active-chip'));
+          chip.classList.add('active-chip');
+          ecoGuideName.textContent = chip.dataset.plant;
+          ecoGuideText.textContent = chip.dataset.info;
+        });
+      });
+
+      // 10. Slide 7：5G XR / AI 互動場景切換
+      const techPills = document.querySelectorAll('.tech-pill');
+      const techTag = document.getElementById('tech-scenario-tag');
+      const techText = document.getElementById('tech-scenario-text');
+      techPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          techPills.forEach((p) => p.classList.remove('active-tech'));
+          pill.classList.add('active-tech');
+          techTag.textContent = pill.dataset.tag;
+          techText.textContent = pill.dataset.scenario;
+        });
+      });
+
+      // 11. Slide 8：蘭星樓三大永續建築情境切換
+      const archModes = {
+        breeze: {
+          gradient: 'from-[#071326] via-[#0d2b45] to-[#064e3b]',
+          title: '會呼吸的永續綠建築——讓空間本身成為孩子的第三位老師',
+          desc: '順應嘉義微風方向設計對流廊道與通風百葉，讓清新自然風貫穿教室，大幅減少冷氣依賴並保持舒適體感。',
+          icon: 'fa-solid fa-wind text-6xl text-emerald-300 mb-2',
+          sub: '生態微氣候模式'
+        },
+        sunlight: {
+          gradient: 'from-[#0c2d48] via-[#145374] to-[#0f766e]',
+          title: '柔和自然採光與深遮陽設計——守護幼兒雙眼與節能減碳',
+          desc: '大面積落地窗搭配深遮陽挑簷，濾除嘉義烈日直射並引進均勻柔和天光，讓學習角落明亮而零眩光。',
+          icon: 'fa-solid fa-sun text-6xl text-amber-300 mb-2',
+          sub: '節能日光模式'
+        },
+        starlight: {
+          gradient: 'from-[#050b18] via-[#131f42] to-[#1e1b4b]',
+          title: '星象美學與童趣幾何——把蘭潭星空揉進日常建築語彙',
+          desc: '外觀立面與空間光影呼應蘭潭天文特色，結合戶外蝴蝶食草綠地，讓孩子在星光與花影間展開探索之旅。',
+          icon: 'fa-solid fa-star text-6xl text-yellow-300 mb-2',
+          sub: '星象美學模式'
+        }
+      };
+
+      const lanxingHero = document.getElementById('lanxing-hero');
+      const lanxingTitle = document.getElementById('lanxing-title');
+      const lanxingDesc = document.getElementById('lanxing-desc');
+      const lanxingBadgeIcon = document.getElementById('lanxing-badge-icon');
+      const lanxingBadgeSub = document.getElementById('lanxing-badge-sub');
+      const archModeBtns = document.querySelectorAll('.arch-mode-btn');
+
+      function setArchMode(modeKey) {
+        const cfg = archModes[modeKey] || archModes.breeze;
+        lanxingHero.className = `rounded-3xl bg-gradient-to-r ${cfg.gradient} p-8 text-white flex items-center justify-between shadow-xl transition-all duration-700 relative overflow-hidden`;
+        lanxingTitle.textContent = cfg.title;
+        lanxingDesc.textContent = cfg.desc;
+        lanxingBadgeIcon.className = cfg.icon;
+        lanxingBadgeSub.textContent = cfg.sub;
+
+        archModeBtns.forEach((b) => {
+          const isMatch = b.dataset.mode === modeKey;
+          b.className = isMatch
+            ? 'arch-mode-btn px-4 py-1 rounded-full bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer transition'
+            : 'arch-mode-btn px-4 py-1 rounded-full text-slate-200 hover:text-white font-bold text-sm cursor-pointer transition';
+        });
+      }
+
+      archModeBtns.forEach((b) => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setArchMode(b.dataset.mode);
+        });
+      });
+
+      // 12. Slide 9：跨國姊妹校點擊互動切換航線
+      const sisterItems = document.querySelectorAll('.sister-item');
+      const sisterRoute = document.getElementById('sister-route');
+      const sisterNote = document.getElementById('sister-note');
+      sisterItems.forEach((item) => {
+        item.addEventListener('click', () => {
+          sisterItems.forEach((s) => s.classList.remove('active-sister'));
+          item.classList.add('active-sister');
+          sisterRoute.textContent = item.dataset.route;
+          sisterNote.textContent = item.dataset.note;
+        });
+      });
+
+      // 13. 觸控左右滑動手勢 (Touch Swipe)
       let touchStartX = 0;
       let touchStartY = 0;
       document.addEventListener('touchstart', (e) => {
@@ -1661,7 +2619,7 @@
         }
       }, { passive: true });
 
-      // 4. 縮圖總覽模式 (Grid Overview)
+      // 14. 縮圖總覽模式 (Grid Overview)
       function buildOverview() {
         overviewGrid.innerHTML = '';
         slides.forEach((slide, idx) => {
@@ -1698,7 +2656,6 @@
 
           overviewGrid.appendChild(card);
 
-          // 動態計算縮圖比例
           requestAnimationFrame(() => {
             const boxWidth = previewBox.clientWidth || 320;
             const ratio = boxWidth / 1920;
@@ -1720,7 +2677,7 @@
       document.getElementById('btn-overview').addEventListener('click', () => toggleOverview());
       document.getElementById('btn-close-overview').addEventListener('click', () => toggleOverview(false));
 
-      // 5. 演講者備忘錄 (Speaker Notes)
+      // 15. 演講者備忘錄 (Speaker Notes)
       const btnNotes = document.getElementById('btn-notes');
       function toggleNotes() {
         notesDrawer.classList.toggle('open');
@@ -1729,7 +2686,7 @@
       btnNotes.addEventListener('click', toggleNotes);
       document.getElementById('btn-close-notes').addEventListener('click', toggleNotes);
 
-      // 6. 簡報正計時器 (Timer)
+      // 16. 簡報正計時器 (Timer)
       let timerSeconds = 0;
       let timerInterval = null;
       const timerDisplay = document.getElementById('timer-display');
@@ -1772,7 +2729,7 @@
         btnTimerToggle.classList.add('bg-emerald-500/80');
       });
 
-      // 7. 雷射筆模式 (Laser Pointer)
+      // 17. 雷射筆模式 (Laser Pointer)
       let laserActive = false;
       const laserEl = document.getElementById('laser-pointer');
       const btnLaser = document.getElementById('btn-laser');
@@ -1806,7 +2763,7 @@
         }
       });
 
-      // 8. 螢光畫筆標註功能 (Canvas Drawing)
+      // 18. 螢光畫筆標註功能 (Canvas Drawing)
       const canvas = document.getElementById('drawing-canvas');
       const ctx = canvas.getContext('2d');
       const btnPen = document.getElementById('btn-pen');
@@ -1840,11 +2797,9 @@
 
       function getCanvasCoords(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
         return {
-          x: (clientX - rect.left) * scaleX,
-          y: (clientY - rect.top) * scaleY
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height)
         };
       }
 
@@ -1868,17 +2823,13 @@
         ctx.stroke();
       });
 
-      window.addEventListener('mouseup', () => {
-        isDrawing = false;
-      });
+      window.addEventListener('mouseup', () => { isDrawing = false; });
 
-      // 觸控螢幕畫筆支援
       canvas.addEventListener('touchstart', (e) => {
         if (!penActive) return;
         e.preventDefault();
         isDrawing = true;
-        const touch = e.touches[0];
-        const pos = getCanvasCoords(touch.clientX, touch.clientY);
+        const pos = getCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
         ctx.beginPath();
         ctx.moveTo(pos.x, pos.y);
       }, { passive: false });
@@ -1886,8 +2837,7 @@
       canvas.addEventListener('touchmove', (e) => {
         if (!penActive || !isDrawing) return;
         e.preventDefault();
-        const touch = e.touches[0];
-        const pos = getCanvasCoords(touch.clientX, touch.clientY);
+        const pos = getCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
         ctx.lineWidth = 7;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
@@ -1897,11 +2847,9 @@
         ctx.stroke();
       }, { passive: false });
 
-      canvas.addEventListener('touchend', () => {
-        isDrawing = false;
-      });
+      canvas.addEventListener('touchend', () => { isDrawing = false; });
 
-      // 9. 全螢幕切換與匯出 PDF
+      // 19. 全螢幕切換與匯出 PDF
       function toggleFullscreen() {
         if (!document.fullscreenElement) {
           document.documentElement.requestFullscreen().catch(() => {});
@@ -1912,13 +2860,11 @@
       document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
       document.getElementById('btn-print').addEventListener('click', () => window.print());
 
-      // 10. 鍵盤快捷鍵全域監聽
+      // 20. 鍵盤快捷鍵全域監聽
       window.addEventListener('keydown', (e) => {
         resetIdleTimer();
         if (overviewModal.classList.contains('open')) {
-          if (e.key === 'Escape' || e.key.toLowerCase() === 'g') {
-            toggleOverview(false);
-          }
+          if (e.key === 'Escape' || e.key.toLowerCase() === 'g') toggleOverview(false);
           return;
         }
 
@@ -1966,20 +2912,29 @@
         }
       });
 
-      // 11. 滑鼠閒置 3 秒自動隱藏底部懸浮控制列
+      // 21. 滑鼠閒置 3.5 秒自動隱藏底部懸浮控制列與圓點導覽
       let idleTimeout = null;
       function resetIdleTimer() {
         controlBar.classList.remove('hidden-bar');
+        dotNav.classList.remove('hidden-bar');
         clearTimeout(idleTimeout);
         idleTimeout = setTimeout(() => {
           if (!notesDrawer.classList.contains('open') && !penActive) {
             controlBar.classList.add('hidden-bar');
+            dotNav.classList.add('hidden-bar');
           }
-        }, 3000);
+        }, 3500);
       }
       window.addEventListener('click', resetIdleTimer);
       window.addEventListener('touchstart', resetIdleTimer, { passive: true });
       resetIdleTimer();
+
+      // 暴露給頁面內互動按鈕的 API
+      window.slideApp = {
+        goTo: goToSlide,
+        celebrate: triggerCelebration,
+        setArchMode: setArchMode
+      };
 
       // 初始化第一頁
       goToSlide(0);
